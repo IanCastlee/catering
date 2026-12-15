@@ -1,0 +1,5 @@
+# Generated from src/data/dummyData.js for E-yhan
+User-agent: *
+Allow: /
+
+Sitemap: https://eyhancatering-placeholder.ph/sitemap.xml
