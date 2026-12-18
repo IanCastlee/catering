@@ -216,7 +216,7 @@ export const contactInfo = {
   ],
   whatsapp: '+639837478343',
   viber: '+639837478343',
-  messengerUrl: 'https://m.me/castillo.ianx',
+  messengerUrl: 'https://m.me/eyan.ginisa',
   contactPerson: 'Events & Bookings Desk',
   officeHours: 'Monday to Sunday, 8:00 AM – 6:00 PM (Placeholder Hours)',
 };
@@ -256,15 +256,15 @@ export const socialLinks = [
   {
     platform: 'Facebook',
     label: 'Facebook Page',
-    url: 'https://facebook.com/eyhancatering.placeholder',
-    handle: '@eyhancatering.placeholder',
+    url: 'https://www.facebook.com/eyan.ginisa',
+    handle: '@eyan.ginisa',
     icon: 'facebook',
   },
   {
     platform: 'Messenger',
     label: 'Facebook Messenger',
-    url: 'https://m.me/castillo.ianx',
-    handle: '@castillo.ianx',
+    url: 'https://m.me/eyan.ginisa',
+    handle: '@eyan.ginisa',
     icon: 'messenger',
   },
   {
