@@ -4,9 +4,12 @@ import {
   Copy,
   Crosshair,
   ExternalLink,
+  Mail,
   MapPin,
   MessageCircle,
+  MessageSquare,
   Minus,
+  Phone,
   Plus,
   ShoppingBag,
   Trash2,
@@ -18,8 +21,15 @@ import {
   eventTypes,
   menuOrderConfig,
   siteInfo,
+  socialLinks,
 } from '../../data/dummyData.js';
-import { formatPeso, getMessengerHref } from '../../utils/index.js';
+import {
+  formatPeso,
+  getMailtoHref,
+  getMessengerHref,
+  getSmsHref,
+  getTelHref,
+} from '../../utils/index.js';
 import Button from '../atoms/Button.jsx';
 
 export default function MenuOrderSheet({
@@ -29,6 +39,7 @@ export default function MenuOrderSheet({
   site = siteInfo,
   contact = contactInfo,
   events = eventTypes,
+  socials = socialLinks,
   orderConfig = menuOrderConfig,
 }) {
   const [open, setOpen] = useState(false);
@@ -140,11 +151,25 @@ export default function MenuOrderSheet({
     Boolean(contact.messengerSupportsPrefill)
   );
 
+  const primaryPhone = contact.phones?.[0];
+  const primaryEmail = contact.emails?.[0]?.address || '';
+  const facebookUrl =
+    socials.find((s) => s.platform === 'Facebook')?.url || contact.messengerUrl;
+  const smsHref = primaryPhone
+    ? getSmsHref(primaryPhone.intl || primaryPhone.number, bulletedOrderMessage)
+    : '';
+  const telHref = primaryPhone
+    ? getTelHref(primaryPhone.intl || primaryPhone.number)
+    : '';
+  const mailHref = primaryEmail
+    ? getMailtoHref(primaryEmail, `Catering Order — ${occasion}`, bulletedOrderMessage)
+    : '';
+
   const handleCopyMessage = async () => {
     try {
       await navigator.clipboard.writeText(bulletedOrderMessage);
       setCopied(true);
-      setTimeout(() => setCopied(false), 3000);
+      setTimeout(() => setCopied(false), 3500);
     } catch {
       setCopied(false);
     }
@@ -156,7 +181,7 @@ export default function MenuOrderSheet({
       setCopied(true);
       setTimeout(() => setCopied(false), 4000);
     } catch {
-      // Clipboard may be blocked on non-HTTPS; messengerHref still opens with ?text=
+      // Clipboard may be blocked on non-HTTPS; target link still opens
     }
   };
 
@@ -453,11 +478,11 @@ export default function MenuOrderSheet({
                   </div>
                 </div>
 
-                {/* 3. Bulleted Messenger Preview */}
+                {/* 3. Bulleted Order Preview */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-                      Messenger Message Preview
+                      Bulleted Order Preview
                     </span>
                     <button
                       type="button"
@@ -484,36 +509,89 @@ export default function MenuOrderSheet({
               </div>
 
               {/* Sticky Footer Action */}
-              <div className="border-t border-sand bg-cream px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-4">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <Button
-                    href={messengerHref}
-                    variant="primary"
-                    size="lg"
-                    onClick={handleSendMessenger}
-                    className="w-full"
-                  >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    Send Order to Messenger
-                  </Button>
-                </div>
-                <p className="mt-2 text-center text-[11px] text-muted">
-                  Auto-copies your bulleted order list &amp; opens Messenger—just tap Send (or{' '}
-                  {contact.messengerThreadUrl ? (
-                    <a
-                      href={contact.messengerThreadUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={handleSendMessenger}
-                      className="font-medium text-terracotta underline underline-offset-2"
-                    >
-                      open direct chat thread
-                    </a>
+              <div className="space-y-3 border-t border-sand bg-cream px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 sm:px-6 sm:pb-4">
+                <Button
+                  type="button"
+                  variant={copied ? 'secondary' : 'primary'}
+                  size="md"
+                  onClick={handleCopyMessage}
+                  className={`w-full ${
+                    copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
+                  }`}
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                      Order Copied! Ready to Paste
+                    </>
                   ) : (
-                    'paste'
+                    <>
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                      Copy Order
+                    </>
                   )}
-                  ).
-                </p>
+                </Button>
+
+                <div className="space-y-2">
+                  <p className="text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                    Send via (auto-copies order &amp; redirects)
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {smsHref ? (
+                      <a
+                        href={smsHref}
+                        onClick={handleSendMessenger}
+                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
+                      >
+                        <MessageSquare className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                        <span>SMS ({primaryPhone.number})</span>
+                      </a>
+                    ) : null}
+
+                    {facebookUrl ? (
+                      <a
+                        href={facebookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={handleSendMessenger}
+                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                        <span>Owner FB</span>
+                      </a>
+                    ) : null}
+
+                    {contact.messengerUrl ? (
+                      <a
+                        href={messengerHref}
+                        onClick={handleSendMessenger}
+                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                        <span>Messenger</span>
+                      </a>
+                    ) : null}
+
+                    {mailHref ? (
+                      <a
+                        href={mailHref}
+                        onClick={handleSendMessenger}
+                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
+                      >
+                        <Mail className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                        <span>Email</span>
+                      </a>
+                    ) : telHref ? (
+                      <a
+                        href={telHref}
+                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                        <span>Call</span>
+                      </a>
+                    ) : null}
+                  </div>
+                </div>
               </div>
             </motion.div>
           </>

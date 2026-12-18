@@ -1,17 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Copy, Mail, MessageCircle, Phone } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  Mail,
+  MessageCircle,
+  MessageSquare,
+  Phone,
+} from 'lucide-react';
 import {
   contactInfo,
   eventTypes,
   locationInfo,
   packages,
   siteInfo,
+  socialLinks,
 } from '../../data/dummyData.js';
 import {
   formatPhone,
   getMailtoHref,
   getMessengerHref,
+  getSmsHref,
   getTelHref,
 } from '../../utils/index.js';
 import Button from '../atoms/Button.jsx';
@@ -22,6 +33,7 @@ export default function QuoteForm({
   events = eventTypes,
   packageOptions = packages,
   location = locationInfo,
+  socials = socialLinks,
   defaultEventSlug = '',
   defaultPackageSlug = '',
 }) {
@@ -105,8 +117,14 @@ export default function QuoteForm({
     }
   };
 
+  const primaryPhone = contact.phones?.[0];
   const primaryEmail = contact.emails?.[0]?.address || '';
+  const facebookUrl =
+    socials.find((s) => s.platform === 'Facebook')?.url || contact.messengerUrl;
   const mailSubject = `Catering Quote Inquiry — ${selectedEventTitle} (${form.eventDate || 'Date TBD'})`;
+  const smsHref = primaryPhone
+    ? getSmsHref(primaryPhone.intl || primaryPhone.number, summaryText)
+    : '';
 
   return (
     <div className="rounded-3xl border border-sand bg-cream p-6 shadow-editorial sm:p-8 lg:p-10">
@@ -307,45 +325,100 @@ export default function QuoteForm({
             {summaryText}
           </pre>
 
-          <div className="flex flex-wrap gap-3">
-            {primaryEmail ? (
-              <Button
-                href={getMailtoHref(primaryEmail, mailSubject, summaryText)}
-                variant="primary"
-                size="md"
-              >
-                <Mail className="h-4 w-4" aria-hidden="true" />
-                Send via Email
-              </Button>
-            ) : null}
-
-            {contact.messengerUrl ? (
-              <Button
-                href={messengerHref}
-                variant="secondary"
-                size="md"
-                onClick={handleCopy}
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Send via Messenger
-              </Button>
-            ) : null}
-
-            <Button type="button" variant="ghost" size="md" onClick={handleCopy}>
-              <Copy className="h-4 w-4" aria-hidden="true" />
-              {copied ? 'Copied!' : 'Copy Details'}
+          <div className="space-y-4">
+            <Button
+              type="button"
+              variant={copied ? 'secondary' : 'primary'}
+              size="lg"
+              onClick={handleCopy}
+              className={`w-full ${
+                copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
+              }`}
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  Inquiry Copied! Ready to Paste
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  Copy Inquiry Details
+                </>
+              )}
             </Button>
 
-            {contact.phones?.[0] ? (
-              <Button
-                href={getTelHref(contact.phones[0].intl || contact.phones[0].number)}
-                variant="ghost"
-                size="md"
-              >
-                <Phone className="h-4 w-4" aria-hidden="true" />
-                Call {formatPhone(contact.phones[0])}
-              </Button>
-            ) : null}
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+                Send via (auto-copies details &amp; redirects)
+              </p>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {smsHref ? (
+                  <Button
+                    href={smsHref}
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleCopy}
+                    className="w-full"
+                  >
+                    <MessageSquare className="h-4 w-4 text-terracotta" aria-hidden="true" />
+                    SMS ({primaryPhone.number})
+                  </Button>
+                ) : null}
+
+                {facebookUrl ? (
+                  <Button
+                    href={facebookUrl}
+                    external
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleCopy}
+                    className="w-full"
+                  >
+                    <ExternalLink className="h-4 w-4 text-terracotta" aria-hidden="true" />
+                    Owner FB
+                  </Button>
+                ) : null}
+
+                {contact.messengerUrl ? (
+                  <Button
+                    href={messengerHref}
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleCopy}
+                    className="w-full"
+                  >
+                    <MessageCircle className="h-4 w-4 text-terracotta" aria-hidden="true" />
+                    Messenger
+                  </Button>
+                ) : null}
+
+                {primaryEmail ? (
+                  <Button
+                    href={getMailtoHref(primaryEmail, mailSubject, summaryText)}
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleCopy}
+                    className="w-full"
+                  >
+                    <Mail className="h-4 w-4 text-terracotta" aria-hidden="true" />
+                    Email
+                  </Button>
+                ) : null}
+
+                {primaryPhone ? (
+                  <Button
+                    href={getTelHref(primaryPhone.intl || primaryPhone.number)}
+                    variant="ghost"
+                    size="sm"
+                    className="w-full"
+                  >
+                    <Phone className="h-4 w-4 text-terracotta" aria-hidden="true" />
+                    Call {formatPhone(primaryPhone)}
+                  </Button>
+                ) : null}
+              </div>
+            </div>
           </div>
 
           <button

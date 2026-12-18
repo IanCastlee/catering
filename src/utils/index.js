@@ -9,6 +9,15 @@ export function getTelHref(intlOrNumber = '') {
 }
 
 /**
+ * Build an sms: URI with optional pre-filled body text.
+ */
+export function getSmsHref(intlOrNumber = '', message = '') {
+  const cleaned = String(intlOrNumber).replace(/[^\d+]/g, '');
+  if (!cleaned) return '#';
+  return message ? `sms:${cleaned}?body=${encodeURIComponent(message)}` : `sms:${cleaned}`;
+}
+
+/**
  * Build a mailto: URI with optional subject and body parameters.
  */
 export function getMailtoHref(address = '', subject = '', body = '') {

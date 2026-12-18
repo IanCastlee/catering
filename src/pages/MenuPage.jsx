@@ -8,10 +8,12 @@ import DishCard from '../components/molecules/DishCard.jsx';
 import AnimatedReveal from '../components/atoms/AnimatedReveal.jsx';
 import CTASection from '../components/organisms/CTASection.jsx';
 import MenuOrderSheet from '../components/organisms/MenuOrderSheet.jsx';
+import DishDetailSheet from '../components/organisms/DishDetailSheet.jsx';
 
 export default function MenuPage() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [quantities, setQuantities] = useState({});
+  const [inspectedDish, setInspectedDish] = useState(null);
 
   const visibleCategories =
     activeCategory === 'all'
@@ -157,6 +159,9 @@ export default function MenuPage() {
                       dish={dish}
                       quantity={quantities[dish.id] || 0}
                       onQuantityChange={handleQuantityChange}
+                      onInspect={(selected) =>
+                        setInspectedDish({ ...selected, categoryTitle: category.title })
+                      }
                     />
                   </AnimatedReveal>
                 ))}
@@ -170,6 +175,13 @@ export default function MenuPage() {
         eyebrow="Custom Menu Pairing"
         title="Want to mix and match dishes for your celebration?"
         description="Tell us your favorite dishes from the menu above and we will build a tailored package quote for your guest count."
+      />
+
+      <DishDetailSheet
+        dish={inspectedDish}
+        quantity={inspectedDish ? quantities[inspectedDish.id] || 0 : 0}
+        onQuantityChange={handleQuantityChange}
+        onClose={() => setInspectedDish(null)}
       />
 
       <MenuOrderSheet

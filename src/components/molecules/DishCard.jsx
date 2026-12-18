@@ -1,19 +1,32 @@
 import React from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Eye, Minus, Plus } from 'lucide-react';
 import { formatPeso } from '../../utils/index.js';
 import Image from '../atoms/Image.jsx';
 import Badge from '../atoms/Badge.jsx';
 
-export default function DishCard({ dish, quantity = 0, onQuantityChange }) {
+export default function DishCard({ dish, quantity = 0, onQuantityChange, onInspect }) {
   const hasPrice = Number.isFinite(Number(dish.price)) && Number(dish.price) > 0;
   const interactive = typeof onQuantityChange === 'function';
+  const inspectable = typeof onInspect === 'function';
 
   return (
     <article
-      className={`group flex flex-row items-center gap-3.5 overflow-hidden rounded-2xl border bg-cream p-2.5 shadow-card transition-all duration-300 hover:shadow-editorial sm:h-full sm:flex-col sm:items-stretch sm:gap-0 sm:p-0 ${
+      className={`group relative flex flex-row items-center gap-3.5 overflow-hidden rounded-2xl border bg-cream p-2.5 shadow-card transition-all duration-300 hover:shadow-editorial sm:h-full sm:flex-col sm:items-stretch sm:gap-0 sm:p-0 ${
         quantity > 0 ? 'border-terracotta/60 ring-1 ring-terracotta/25' : 'border-sand'
       }`}
     >
+      {inspectable ? (
+        <button
+          type="button"
+          onClick={() => onInspect(dish)}
+          aria-label={`View ingredients and details for ${dish.name}`}
+          className="absolute right-2.5 top-2.5 z-10 inline-flex h-7 items-center gap-1 rounded-full border border-sand bg-cream/95 px-2.5 text-[11px] font-medium text-espresso shadow-sm backdrop-blur-sm transition-colors hover:border-terracotta hover:text-terracotta sm:right-3 sm:top-3"
+        >
+          <Eye className="h-3 w-3 text-terracotta" aria-hidden="true" />
+          <span>View</span>
+        </button>
+      ) : null}
+
       <Image
         image={dish.image}
         aspectClass="h-24 w-24 shrink-0 rounded-xl sm:h-auto sm:w-full sm:rounded-none sm:aspect-[4/3]"
@@ -21,7 +34,7 @@ export default function DishCard({ dish, quantity = 0, onQuantityChange }) {
       />
 
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 py-0.5 pr-1 sm:p-5">
-        <div className="space-y-1.5 sm:space-y-2.5">
+        <div className={`space-y-1.5 sm:space-y-2.5 ${inspectable ? 'pr-16 sm:pr-0' : ''}`}>
           {dish.tags?.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {dish.tags.map((tag) => (
