@@ -258,8 +258,8 @@ export const socialLinks = [
   {
     platform: 'Facebook',
     label: 'Facebook Page',
-    url: 'https://www.facebook.com/profile.php?id=100094975941535',
-    handle: 'E-yhan Facebook',
+    url: 'https://web.facebook.com/profile.php?id=100094975941535',
+    handle: 'Cheyay_ / E-yhan Page',
     icon: 'facebook',
   },
   {

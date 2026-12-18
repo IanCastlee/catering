@@ -8,7 +8,12 @@ import {
   packages,
   siteInfo,
 } from '../../data/dummyData.js';
-import { formatPhone, getMailtoHref, getTelHref } from '../../utils/index.js';
+import {
+  formatPhone,
+  getMailtoHref,
+  getMessengerHref,
+  getTelHref,
+} from '../../utils/index.js';
 import Button from '../atoms/Button.jsx';
 
 export default function QuoteForm({
@@ -64,19 +69,26 @@ export default function QuoteForm({
     'Custom / Not sure yet';
 
   const summaryText = [
-    `Catering Quote Inquiry for ${site.name}`,
-    `Name: ${form.name}`,
-    `Phone: ${form.phone}`,
-    form.email ? `Email: ${form.email}` : null,
-    `Event Type: ${selectedEventTitle}`,
-    `Preferred Package: ${selectedPackageName}`,
-    `Target Date: ${form.eventDate || 'Flexible / TBD'}`,
-    `Estimated Guests: ${form.guestCount || 'TBD'}`,
-    `Venue / Municipality: ${form.venue || location.province}`,
-    form.notes ? `Notes / Dish Requests: ${form.notes}` : null,
+    `Hello ${site.name} Catering! Here is my quote inquiry:`,
+    '',
+    `• Name: ${form.name}`,
+    `• Phone: ${form.phone}`,
+    form.email ? `• Email: ${form.email}` : null,
+    `• Event Type: ${selectedEventTitle}`,
+    `• Preferred Package: ${selectedPackageName}`,
+    `• Target Date: ${form.eventDate || 'Flexible / TBD'}`,
+    `• Estimated Guests: ${form.guestCount || 'TBD'}`,
+    `• Venue / Municipality: ${form.venue || location.province}`,
+    form.notes ? `• Notes / Dish Requests: ${form.notes}` : null,
   ]
-    .filter(Boolean)
+    .filter((line) => line !== null)
     .join('\n');
+
+  const messengerHref = getMessengerHref(
+    contact.messengerUrl,
+    summaryText,
+    Boolean(contact.messengerSupportsPrefill)
+  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -309,14 +321,14 @@ export default function QuoteForm({
 
             {contact.messengerUrl ? (
               <Button
-                href={contact.messengerUrl}
+                href={messengerHref}
                 external
                 variant="secondary"
                 size="md"
                 onClick={handleCopy}
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Copy &amp; Open Messenger
+                Send via Messenger
               </Button>
             ) : null}
 
