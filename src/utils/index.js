@@ -39,6 +39,25 @@ export function getViberHref(intl = '') {
 }
 
 /**
+ * Build a Messenger m.me URI with optional pre-filled text query parameter.
+ */
+export function getMessengerHref(baseUrl = '', message = '') {
+  if (!baseUrl) return '#';
+  if (!message) return baseUrl;
+  const separator = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${separator}text=${encodeURIComponent(message)}`;
+}
+
+/**
+ * Format numeric PHP price cleanly (e.g. ₱1,350).
+ */
+export function formatPeso(amount = 0) {
+  const num = Number(amount);
+  if (!Number.isFinite(num)) return '';
+  return `₱${num.toLocaleString('en-PH')}`;
+}
+
+/**
  * Build an absolute canonical URL from a route path and optional siteUrl override.
  */
 export function getFullUrl(path = '/', baseUrl = siteInfo.siteUrl) {

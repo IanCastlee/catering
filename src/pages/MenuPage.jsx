@@ -1,20 +1,56 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { menu } from '../data/dummyData.js';
+import { menu, menuOrderConfig } from '../data/dummyData.js';
 import SEO from '../components/atoms/SEO.jsx';
 import JsonLd from '../components/atoms/JsonLd.jsx';
 import SectionHeading from '../components/atoms/SectionHeading.jsx';
 import DishCard from '../components/molecules/DishCard.jsx';
 import AnimatedReveal from '../components/atoms/AnimatedReveal.jsx';
 import CTASection from '../components/organisms/CTASection.jsx';
+import MenuOrderSheet from '../components/organisms/MenuOrderSheet.jsx';
 
 export default function MenuPage() {
   const [activeCategory, setActiveCategory] = useState('all');
+  const [quantities, setQuantities] = useState({});
 
   const visibleCategories =
     activeCategory === 'all'
       ? menu
       : menu.filter((cat) => cat.slug === activeCategory);
+
+  const allDishesMap = useMemo(() => {
+    const map = new Map();
+    for (const cat of menu) {
+      for (const dish of cat.items) {
+        map.set(dish.id, dish);
+      }
+    }
+    return map;
+  }, []);
+
+  const selectedItems = useMemo(
+    () =>
+      Object.entries(quantities)
+        .filter(([, qty]) => qty > 0)
+        .map(([id, quantity]) => ({
+          dish: allDishesMap.get(id),
+          quantity,
+        }))
+        .filter((entry) => Boolean(entry.dish)),
+    [quantities, allDishesMap]
+  );
+
+  const handleQuantityChange = (dish, nextQty) => {
+    const clamped = Math.max(0, Math.min(99, nextQty));
+    setQuantities((prev) => {
+      if (clamped === 0) {
+        const copy = { ...prev };
+        delete copy[dish.id];
+        return copy;
+      }
+      return { ...prev, [dish.id]: clamped };
+    });
+  };
 
   return (
     <>
@@ -31,7 +67,7 @@ export default function MenuPage() {
         <div className="editorial-container">
           <div className="sm:hidden">
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-terracotta">
-              Customizable Menu
+              Tap + Add to Order
             </span>
             <h1 className="mt-1 font-serif text-3xl font-medium text-espresso">
               Our Catering Menu
@@ -43,17 +79,16 @@ export default function MenuPage() {
               as="h1"
               eyebrow="Culinary Repertoire"
               title="Our Catering Menu"
-              description="A curated selection of Bicolano specialties, festive roasts, coastal seafood, comforting pasta, and Filipino desserts."
+              description="Select dishes and quantities below to build your custom order list, add your occasion and Google Maps venue, and send directly via Messenger."
             />
 
             <div className="mt-6 inline-flex items-start gap-3 rounded-2xl border border-champagne/40 bg-cream px-5 py-4 text-sm text-mocha shadow-sm">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
               <p>
                 <strong className="font-semibold text-espresso">
-                  Menus are fully customizable:
+                  Customizable tray orders:
                 </strong>{' '}
-                Adjust spice levels on Bicolano dishes, swap proteins, or request
-                vegetarian-friendly and kid-friendly options when you inquire.
+                {menuOrderConfig.priceDisclaimer}
               </p>
             </div>
           </div>
@@ -118,7 +153,11 @@ export default function MenuPage() {
               <div className="grid gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                 {category.items.map((dish, idx) => (
                   <AnimatedReveal key={dish.id} delay={idx * 0.04}>
-                    <DishCard dish={dish} />
+                    <DishCard
+                      dish={dish}
+                      quantity={quantities[dish.id] || 0}
+                      onQuantityChange={handleQuantityChange}
+                    />
                   </AnimatedReveal>
                 ))}
               </div>
@@ -131,6 +170,12 @@ export default function MenuPage() {
         eyebrow="Custom Menu Pairing"
         title="Want to mix and match dishes for your celebration?"
         description="Tell us your favorite dishes from the menu above and we will build a tailored package quote for your guest count."
+      />
+
+      <MenuOrderSheet
+        selectedItems={selectedItems}
+        onQuantityChange={handleQuantityChange}
+        onClearOrder={() => setQuantities({})}
       />
     </>
   );
