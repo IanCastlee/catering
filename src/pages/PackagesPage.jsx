@@ -19,20 +19,31 @@ export default function PackagesPage() {
         ]}
       />
 
-      <section className="border-b border-sand bg-linen/60 py-14 sm:py-20">
+      <section className="border-b border-sand bg-linen/60 py-6 sm:py-16 lg:py-20">
         <div className="editorial-container">
-          <SectionHeading
-            as="h1"
-            eyebrow="Curated Offerings"
-            title="Catering Packages"
-            description="Flexible spreads designed for intimate family tables, milestone weddings and debuts, corporate seminars, and Bicol fiestas. All rates are quoted per event based on your headcount and dish selection."
-          />
+          <div className="sm:hidden">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-terracotta">
+              Curated Offerings
+            </span>
+            <h1 className="mt-1 font-serif text-3xl font-medium text-espresso">
+              Catering Packages
+            </h1>
+          </div>
+
+          <div className="hidden sm:block">
+            <SectionHeading
+              as="h1"
+              eyebrow="Curated Offerings"
+              title="Catering Packages"
+              description="Flexible spreads designed for intimate family tables, milestone weddings and debuts, corporate seminars, and Bicol fiestas. All rates are quoted per event based on your headcount and dish selection."
+            />
+          </div>
         </div>
       </section>
 
-      <section className="section-padding">
+      <section className="py-8 sm:py-16 lg:py-24">
         <div className="editorial-container">
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
             {packages.map((pkg, idx) => (
               <AnimatedReveal key={pkg.slug} delay={idx * 0.05}>
                 <PackageCard pkg={pkg} />

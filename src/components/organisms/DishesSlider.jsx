@@ -60,20 +60,24 @@ export default function DishesSlider({ categories = menu }) {
           {signatureDishes.map((dish) => (
             <article
               key={dish.id}
-              className="w-[290px] shrink-0 snap-start overflow-hidden rounded-2xl border border-sand bg-cream shadow-card sm:w-[330px]"
+              className="w-[230px] shrink-0 snap-start overflow-hidden rounded-2xl border border-sand bg-cream shadow-card sm:w-[330px]"
             >
               <Image image={dish.image} aspectClass="aspect-[4/3]" />
-              <div className="space-y-2.5 p-5">
+              <div className="space-y-2 p-4 sm:space-y-2.5 sm:p-5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge tone="neutral">{dish.categoryTitle}</Badge>
                   {dish.tags?.slice(0, 1).map((tag) => (
-                    <Badge key={tag} tone="terracotta">
+                    <Badge key={tag} tone="terracotta" className="hidden sm:inline-flex">
                       {tag}
                     </Badge>
                   ))}
                 </div>
-                <h3 className="font-serif text-2xl font-medium text-espresso">{dish.name}</h3>
-                <p className="text-sm leading-relaxed text-mocha">{dish.description}</p>
+                <h3 className="font-serif text-xl font-medium text-espresso sm:text-2xl">
+                  {dish.name}
+                </h3>
+                <p className="hidden text-sm leading-relaxed text-mocha sm:block">
+                  {dish.description}
+                </p>
               </div>
             </article>
           ))}

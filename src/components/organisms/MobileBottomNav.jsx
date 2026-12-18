@@ -80,7 +80,7 @@ export default function MobileBottomNav({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-            className="fixed inset-x-0 bottom-[4.5rem] z-50 mx-3 mb-2 max-h-[75vh] overflow-y-auto rounded-3xl border border-sand bg-cream p-5 shadow-2xl lg:hidden"
+            className="fixed inset-x-0 bottom-24 z-50 mx-3 max-h-[72vh] overflow-y-auto rounded-3xl border border-sand bg-cream p-5 shadow-2xl lg:hidden"
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-sand" aria-hidden="true" />
 
@@ -176,27 +176,25 @@ export default function MobileBottomNav({
 
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-sand/90 bg-cream/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-12px_rgba(44,34,30,0.14)] backdrop-blur-lg lg:hidden"
+        className="pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md lg:hidden"
       >
-        <div className="mx-auto grid h-[4.5rem] max-w-lg grid-cols-5 items-center px-2">
+        <div className="pointer-events-auto grid h-16 grid-cols-5 items-center rounded-[1.75rem] border border-sand/90 bg-cream/95 px-2 shadow-[0_14px_38px_-10px_rgba(44,34,30,0.22)] backdrop-blur-xl">
           {/* 1. Home */}
           <NavLink
             to="/"
             end
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium transition-colors ${
-                isActive ? 'text-terracotta' : 'text-mocha hover:text-espresso'
+              `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] transition-all duration-200 ${
+                isActive
+                  ? 'font-semibold text-terracotta'
+                  : 'font-medium text-muted hover:text-espresso'
               }`
             }
           >
             {({ isActive }) => (
               <>
-                <span
-                  className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                    isActive ? 'bg-terracotta/15' : ''
-                  }`}
-                >
-                  <Home className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.2 : 1.75} />
+                <span className="flex h-7 w-7 items-center justify-center">
+                  <Home className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.3 : 1.75} />
                 </span>
                 <span>Home</span>
               </>
@@ -207,21 +205,19 @@ export default function MobileBottomNav({
           <NavLink
             to="/menu"
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium transition-colors ${
-                isActive ? 'text-terracotta' : 'text-mocha hover:text-espresso'
+              `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] transition-all duration-200 ${
+                isActive
+                  ? 'font-semibold text-terracotta'
+                  : 'font-medium text-muted hover:text-espresso'
               }`
             }
           >
             {({ isActive }) => (
               <>
-                <span
-                  className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                    isActive ? 'bg-terracotta/15' : ''
-                  }`}
-                >
+                <span className="flex h-7 w-7 items-center justify-center">
                   <UtensilsCrossed
-                    className="h-[18px] w-[18px]"
-                    strokeWidth={isActive ? 2.2 : 1.75}
+                    className="h-[19px] w-[19px]"
+                    strokeWidth={isActive ? 2.3 : 1.75}
                   />
                 </span>
                 <span>Menu</span>
@@ -229,17 +225,17 @@ export default function MobileBottomNav({
             )}
           </NavLink>
 
-          {/* 3. Availability (Icon Only) */}
+          {/* 3. Availability (Icon Only Elevated Circle) */}
           <div className="flex items-center justify-center">
             <NavLink
               to="/availability"
               aria-label="Check Availability Calendar"
               title="Availability Calendar"
               className={({ isActive }) =>
-                `-mt-5 flex h-14 w-14 items-center justify-center rounded-full border-4 border-cream shadow-editorial transition-transform duration-200 active:scale-95 ${
+                `-mt-6 flex h-14 w-14 items-center justify-center rounded-full border-4 border-cream transition-all duration-300 active:scale-95 ${
                   isActive
-                    ? 'bg-espresso text-champagne'
-                    : 'bg-terracotta text-cream hover:bg-terracotta-dark'
+                    ? 'bg-gradient-to-br from-espresso via-espresso to-terracotta-dark text-champagne shadow-[0_10px_24px_-4px_rgba(44,34,30,0.45)]'
+                    : 'bg-gradient-to-br from-terracotta via-terracotta-dark to-espresso text-cream shadow-[0_10px_24px_-4px_rgba(184,92,56,0.5)] hover:brightness-105'
                 }`
               }
             >
@@ -251,19 +247,17 @@ export default function MobileBottomNav({
           <NavLink
             to="/packages"
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium transition-colors ${
-                isActive ? 'text-terracotta' : 'text-mocha hover:text-espresso'
+              `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] transition-all duration-200 ${
+                isActive
+                  ? 'font-semibold text-terracotta'
+                  : 'font-medium text-muted hover:text-espresso'
               }`
             }
           >
             {({ isActive }) => (
               <>
-                <span
-                  className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                    isActive ? 'bg-terracotta/15' : ''
-                  }`}
-                >
-                  <Package className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.2 : 1.75} />
+                <span className="flex h-7 w-7 items-center justify-center">
+                  <Package className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.3 : 1.75} />
                 </span>
                 <span>Packages</span>
               </>
@@ -276,23 +270,19 @@ export default function MobileBottomNav({
             onClick={() => setMoreOpen((prev) => !prev)}
             aria-expanded={moreOpen}
             aria-controls="mobile-more-sheet"
-            className={`flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium transition-colors ${
+            className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] transition-all duration-200 ${
               moreOpen || isMoreRouteActive
-                ? 'text-terracotta'
-                : 'text-mocha hover:text-espresso'
+                ? 'font-semibold text-terracotta'
+                : 'font-medium text-muted hover:text-espresso'
             }`}
           >
-            <span
-              className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                moreOpen || isMoreRouteActive ? 'bg-terracotta/15' : ''
-              }`}
-            >
+            <span className="flex h-7 w-7 items-center justify-center">
               {moreOpen ? (
-                <X className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                <X className="h-[19px] w-[19px]" strokeWidth={2.3} />
               ) : (
                 <LayoutGrid
-                  className="h-[18px] w-[18px]"
-                  strokeWidth={isMoreRouteActive ? 2.2 : 1.75}
+                  className="h-[19px] w-[19px]"
+                  strokeWidth={isMoreRouteActive ? 2.3 : 1.75}
                 />
               )}
             </span>
