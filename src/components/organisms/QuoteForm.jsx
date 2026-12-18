@@ -322,7 +322,6 @@ export default function QuoteForm({
             {contact.messengerUrl ? (
               <Button
                 href={messengerHref}
-                external
                 variant="secondary"
                 size="md"
                 onClick={handleCopy}

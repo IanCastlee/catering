@@ -488,7 +488,6 @@ export default function MenuOrderSheet({
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <Button
                     href={messengerHref}
-                    external
                     variant="primary"
                     size="lg"
                     onClick={handleSendMessenger}
