@@ -1,7 +1,7 @@
 import React from 'react';
 import { MessageCircle, Phone } from 'lucide-react';
 import { contactInfo, locationInfo, siteInfo } from '../../data/dummyData.js';
-import { formatPhone, getTelHref } from '../../utils/index.js';
+import { formatPhone, getMessengerHref, getTelHref } from '../../utils/index.js';
 import Button from '../atoms/Button.jsx';
 import AnimatedReveal from '../atoms/AnimatedReveal.jsx';
 
@@ -17,6 +17,11 @@ export default function CTASection({
 }) {
   const defaultDesc = `Tell ${site.name} your target date, venue in ${location.province} or nearby ${location.region}, and guest count—we will prepare a tailored menu proposal.`;
   const firstPhone = contact.phones?.[0];
+  const messengerInquiryHref = getMessengerHref(
+    contact.messengerUrl,
+    `Hello ${site.name} Catering! I would like to request a quote:\n• Occasion: \n• Target Date: \n• Venue: \n• Guests: `,
+    Boolean(contact.messengerSupportsPrefill)
+  );
 
   return (
     <section className="section-padding">
@@ -51,7 +56,7 @@ export default function CTASection({
                 </Button>
                 {contact.messengerUrl ? (
                   <Button
-                    href={contact.messengerUrl}
+                    href={messengerInquiryHref}
                     external
                     variant="outlineLight"
                     size="lg"

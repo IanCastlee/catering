@@ -1,7 +1,12 @@
 import React from 'react';
 import { Phone, Mail, MessageCircle } from 'lucide-react';
-import { contactInfo } from '../../data/dummyData.js';
-import { formatPhone, getMailtoHref, getTelHref } from '../../utils/index.js';
+import { contactInfo, siteInfo } from '../../data/dummyData.js';
+import {
+  formatPhone,
+  getMailtoHref,
+  getMessengerHref,
+  getTelHref,
+} from '../../utils/index.js';
 
 /**
  * Loops over phones and emails from dummyData (or overrides) and renders clickable links
@@ -11,6 +16,8 @@ export default function ContactLinkList({
   phones = contactInfo.phones,
   emails = contactInfo.emails,
   messengerUrl = contactInfo.messengerUrl,
+  messengerSupportsPrefill = contactInfo.messengerSupportsPrefill,
+  messengerPrefillText = `Hello ${siteInfo.name} Catering! I would like to inquire about availability and catering rates:\n• Occasion: \n• Target Date: \n• Venue: \n• Guests: `,
   showMessenger = true,
   light = false,
   compact = false,
@@ -18,6 +25,11 @@ export default function ContactLinkList({
 }) {
   const textClass = light ? 'text-cream/85 hover:text-champagne' : 'text-mocha hover:text-terracotta';
   const iconClass = light ? 'text-champagne' : 'text-terracotta';
+  const resolvedMessengerHref = getMessengerHref(
+    messengerUrl,
+    messengerPrefillText,
+    Boolean(messengerSupportsPrefill)
+  );
 
   return (
     <ul className={`flex flex-col ${compact ? 'gap-2' : 'gap-3'} ${className}`}>
@@ -48,7 +60,7 @@ export default function ContactLinkList({
       {showMessenger && messengerUrl ? (
         <li>
           <a
-            href={messengerUrl}
+            href={resolvedMessengerHref}
             target="_blank"
             rel="noopener noreferrer"
             className={`inline-flex items-center gap-2.5 text-sm transition-colors ${textClass}`}
