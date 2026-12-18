@@ -134,7 +134,11 @@ export default function MenuOrderSheet({
     estimatedTotal,
   ]);
 
-  const messengerHref = getMessengerHref(contact.messengerUrl, bulletedOrderMessage);
+  const messengerHref = getMessengerHref(
+    contact.messengerUrl,
+    bulletedOrderMessage,
+    Boolean(contact.messengerSupportsPrefill)
+  );
 
   const handleCopyMessage = async () => {
     try {
@@ -495,7 +499,7 @@ export default function MenuOrderSheet({
                   </Button>
                 </div>
                 <p className="mt-2 text-center text-[11px] text-muted">
-                  Auto-copies your bulleted order list &amp; opens Messenger so you can send or paste right away.
+                  Auto-copies your bulleted order list &amp; opens the chat box—just tap <strong>Paste</strong> and Send.
                 </p>
               </div>
             </motion.div>

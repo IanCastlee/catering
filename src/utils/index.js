@@ -39,11 +39,12 @@ export function getViberHref(intl = '') {
 }
 
 /**
- * Build a Messenger m.me URI with optional pre-filled text query parameter.
+ * Build a Messenger URI. Only appends ?text= when supportsPrefill is true (official Facebook Pages),
+ * because Meta redirects personal profile m.me/?text= links back to the user profile.
  */
-export function getMessengerHref(baseUrl = '', message = '') {
+export function getMessengerHref(baseUrl = '', message = '', supportsPrefill = false) {
   if (!baseUrl) return '#';
-  if (!message) return baseUrl;
+  if (!message || !supportsPrefill) return baseUrl;
   const separator = baseUrl.includes('?') ? '&' : '?';
   return `${baseUrl}${separator}text=${encodeURIComponent(message)}`;
 }

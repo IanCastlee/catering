@@ -216,7 +216,8 @@ export const contactInfo = {
   ],
   whatsapp: '+639837478343',
   viber: '+639837478343',
-  messengerUrl: 'https://m.me/eyan.ginisa',
+  messengerUrl: 'https://www.facebook.com/messages/t/eyan.ginisa',
+  messengerSupportsPrefill: false,
   contactPerson: 'Events & Bookings Desk',
   officeHours: 'Monday to Sunday, 8:00 AM – 6:00 PM (Placeholder Hours)',
 };
@@ -263,7 +264,7 @@ export const socialLinks = [
   {
     platform: 'Messenger',
     label: 'Facebook Messenger',
-    url: 'https://m.me/eyan.ginisa',
+    url: 'https://www.facebook.com/messages/t/eyan.ginisa',
     handle: '@eyan.ginisa',
     icon: 'messenger',
   },
