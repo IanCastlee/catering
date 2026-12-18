@@ -499,7 +499,21 @@ export default function MenuOrderSheet({
                   </Button>
                 </div>
                 <p className="mt-2 text-center text-[11px] text-muted">
-                  Auto-copies your bulleted order list &amp; opens the chat box—just tap <strong>Paste</strong> and Send.
+                  Auto-copies your bulleted order list &amp; opens Messenger—just tap Send (or{' '}
+                  {contact.messengerThreadUrl ? (
+                    <a
+                      href={contact.messengerThreadUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={handleSendMessenger}
+                      className="font-medium text-terracotta underline underline-offset-2"
+                    >
+                      open direct chat thread
+                    </a>
+                  ) : (
+                    'paste'
+                  )}
+                  ).
                 </p>
               </div>
             </motion.div>

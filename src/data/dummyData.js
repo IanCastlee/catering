@@ -216,8 +216,9 @@ export const contactInfo = {
   ],
   whatsapp: '+639837478343',
   viber: '+639837478343',
-  messengerUrl: 'https://www.facebook.com/messages/t/eyan.ginisa',
-  messengerSupportsPrefill: false,
+  messengerUrl: 'https://m.me/100094975941535',
+  messengerThreadUrl: 'https://www.facebook.com/messages/t/100094975941535',
+  messengerSupportsPrefill: true,
   contactPerson: 'Events & Bookings Desk',
   officeHours: 'Monday to Sunday, 8:00 AM – 6:00 PM (Placeholder Hours)',
 };
@@ -257,15 +258,15 @@ export const socialLinks = [
   {
     platform: 'Facebook',
     label: 'Facebook Page',
-    url: 'https://www.facebook.com/eyan.ginisa',
-    handle: '@eyan.ginisa',
+    url: 'https://www.facebook.com/profile.php?id=100094975941535',
+    handle: 'E-yhan Facebook',
     icon: 'facebook',
   },
   {
     platform: 'Messenger',
     label: 'Facebook Messenger',
-    url: 'https://www.facebook.com/messages/t/eyan.ginisa',
-    handle: '@eyan.ginisa',
+    url: 'https://m.me/100094975941535',
+    handle: 'Message on Messenger',
     icon: 'messenger',
   },
   {
