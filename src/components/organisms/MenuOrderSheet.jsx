@@ -55,6 +55,7 @@ export default function MenuOrderSheet({
   const [locationError, setLocationError] = useState('');
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [hasDownloadedOrder, setHasDownloadedOrder] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
   const [shakeActive, setShakeActive] = useState(false);
 
@@ -311,6 +312,7 @@ export default function MenuOrderSheet({
         filename: `${brandSlug}-${refSlug}.png`,
       });
 
+      setHasDownloadedOrder(true);
       setDownloaded(true);
       setTimeout(() => setDownloaded(false), 3500);
     } catch {
@@ -695,33 +697,10 @@ export default function MenuOrderSheet({
                       : { x: 0 }
                   }
                   transition={{ duration: 0.4 }}
-                  className="grid grid-cols-2 gap-2.5"
                 >
                   <Button
                     type="button"
-                    variant={copied ? 'secondary' : 'primary'}
-                    size="md"
-                    onClick={handleCopyMessage}
-                    className={`w-full ${
-                      copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
-                    }`}
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="h-4 w-4" aria-hidden="true" />
-                        <span>Copied Text!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-4 w-4" aria-hidden="true" />
-                        <span>Copy Order</span>
-                      </>
-                    )}
-                  </Button>
-
-                  <Button
-                    type="button"
-                    variant="secondary"
+                    variant={downloaded ? 'secondary' : 'primary'}
                     size="md"
                     onClick={handleDownloadOrderImage}
                     className={`w-full ${
@@ -731,77 +710,83 @@ export default function MenuOrderSheet({
                     {downloaded ? (
                       <>
                         <Check className="h-4 w-4" aria-hidden="true" />
-                        <span>Image Saved!</span>
+                        <span>Order Downloaded!</span>
                       </>
                     ) : (
                       <>
                         <Download className="h-4 w-4" aria-hidden="true" />
-                        <span>Download Image</span>
+                        <span>Download Order</span>
                       </>
                     )}
                   </Button>
                 </motion.div>
 
-                <div className="space-y-2">
-                  <p className="text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                    Send via (auto-copies text &amp; redirects)
-                  </p>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {smsHref ? (
-                      <a
-                        href={smsHref}
-                        onClick={handleSendViaClick}
-                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
-                      >
-                        <MessageSquare className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                        <span>SMS ({primaryPhone.number})</span>
-                      </a>
-                    ) : null}
+                {hasDownloadedOrder && isRequiredComplete ? (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="space-y-2"
+                  >
+                    <p className="text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                      Send via:
+                    </p>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {smsHref ? (
+                        <a
+                          href={smsHref}
+                          onClick={handleSendViaClick}
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
+                        >
+                          <MessageSquare className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                          <span>SMS ({primaryPhone.number})</span>
+                        </a>
+                      ) : null}
 
-                    {facebookUrl ? (
-                      <a
-                        href={facebookUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={handleSendViaClick}
-                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                        <span>Owner FB</span>
-                      </a>
-                    ) : null}
+                      {facebookUrl ? (
+                        <a
+                          href={facebookUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={handleSendViaClick}
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                          <span>Owner FB</span>
+                        </a>
+                      ) : null}
 
-                    {contact.messengerUrl ? (
-                      <a
-                        href={messengerHref}
-                        onClick={handleSendViaClick}
-                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
-                      >
-                        <MessageCircle className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                        <span>Messenger</span>
-                      </a>
-                    ) : null}
+                      {contact.messengerUrl ? (
+                        <a
+                          href={messengerHref}
+                          onClick={handleSendViaClick}
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                          <span>Messenger</span>
+                        </a>
+                      ) : null}
 
-                    {mailHref ? (
-                      <a
-                        href={mailHref}
-                        onClick={handleSendViaClick}
-                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
-                      >
-                        <Mail className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                        <span>Email</span>
-                      </a>
-                    ) : telHref ? (
-                      <a
-                        href={telHref}
-                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
-                      >
-                        <Phone className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                        <span>Call</span>
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
+                      {mailHref ? (
+                        <a
+                          href={mailHref}
+                          onClick={handleSendViaClick}
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
+                        >
+                          <Mail className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                          <span>Email</span>
+                        </a>
+                      ) : telHref ? (
+                        <a
+                          href={telHref}
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
+                        >
+                          <Phone className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+                          <span>Call</span>
+                        </a>
+                      ) : null}
+                    </div>
+                  </motion.div>
+                ) : null}
               </div>
             </motion.div>
           </>
