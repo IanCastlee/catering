@@ -61,6 +61,17 @@ export default function MenuOrderSheet({
     [selectedItems]
   );
 
+  const missingRequiredFields = useMemo(() => {
+    const missing = [];
+    if (!customerName.trim()) missing.push('Your Name');
+    if (!customerPhone.trim()) missing.push('Mobile Number');
+    if (!occasion.trim()) missing.push('Occasion');
+    if (!venueAddress.trim()) missing.push('Exact Venue Address');
+    return missing;
+  }, [customerName, customerPhone, occasion, venueAddress]);
+
+  const isRequiredComplete = missingRequiredFields.length === 0;
+
   const estimatedTotal = useMemo(
     () =>
       selectedItems.reduce(
@@ -430,11 +441,12 @@ export default function MenuOrderSheet({
                         htmlFor="order-name"
                         className="mb-1 block text-xs font-semibold uppercase tracking-wider text-espresso"
                       >
-                        Your Name
+                        Your Name *
                       </label>
                       <input
                         id="order-name"
                         type="text"
+                        required
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="e.g. Maria Reyes"
@@ -447,11 +459,12 @@ export default function MenuOrderSheet({
                         htmlFor="order-phone"
                         className="mb-1 block text-xs font-semibold uppercase tracking-wider text-espresso"
                       >
-                        Mobile Number
+                        Mobile Number *
                       </label>
                       <input
                         id="order-phone"
                         type="tel"
+                        required
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         placeholder="09XX XXX XXXX"
@@ -470,6 +483,7 @@ export default function MenuOrderSheet({
                     <textarea
                       id="order-venue"
                       rows={2}
+                      required
                       value={venueAddress}
                       onChange={(e) => setVenueAddress(e.target.value)}
                       placeholder="House/Hall No., Street, Barangay, Municipality/City, Landmark"
@@ -528,23 +542,25 @@ export default function MenuOrderSheet({
                     <span className="text-xs font-semibold uppercase tracking-wider text-muted">
                       Bulleted Order Preview
                     </span>
-                    <button
-                      type="button"
-                      onClick={handleCopyMessage}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-terracotta hover:underline"
-                    >
-                      {copied ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-sage" aria-hidden="true" />
-                          <span className="text-sage">Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Copy Bulleted Text</span>
-                        </>
-                      )}
-                    </button>
+                    {isRequiredComplete ? (
+                      <button
+                        type="button"
+                        onClick={handleCopyMessage}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-terracotta hover:underline"
+                      >
+                        {copied ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-sage" aria-hidden="true" />
+                            <span className="text-sage">Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Copy Bulleted Text</span>
+                          </>
+                        )}
+                      </button>
+                    ) : null}
                   </div>
                   <pre className="whitespace-pre-wrap rounded-2xl border border-sand bg-linen/60 p-4 font-sans text-xs leading-relaxed text-espresso">
                     {bulletedOrderMessage}
@@ -554,56 +570,58 @@ export default function MenuOrderSheet({
 
               {/* Sticky Footer Action */}
               <div className="space-y-3 border-t border-sand bg-cream px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 sm:px-6 sm:pb-4">
-                <div className="grid grid-cols-2 gap-2.5">
-                  <Button
-                    type="button"
-                    variant={copied ? 'secondary' : 'primary'}
-                    size="md"
-                    onClick={handleCopyMessage}
-                    className={`w-full ${
-                      copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
-                    }`}
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="h-4 w-4" aria-hidden="true" />
-                        <span>Copied Text!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-4 w-4" aria-hidden="true" />
-                        <span>Copy Order</span>
-                      </>
-                    )}
-                  </Button>
+                {isRequiredComplete ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <Button
+                        type="button"
+                        variant={copied ? 'secondary' : 'primary'}
+                        size="md"
+                        onClick={handleCopyMessage}
+                        className={`w-full ${
+                          copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
+                        }`}
+                      >
+                        {copied ? (
+                          <>
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                            <span>Copied Text!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-4 w-4" aria-hidden="true" />
+                            <span>Copy Order</span>
+                          </>
+                        )}
+                      </Button>
 
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="md"
-                    onClick={handleDownloadOrderImage}
-                    className={`w-full ${
-                      downloaded ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
-                    }`}
-                  >
-                    {downloaded ? (
-                      <>
-                        <Check className="h-4 w-4" aria-hidden="true" />
-                        <span>Image Saved!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Download className="h-4 w-4" aria-hidden="true" />
-                        <span>Download Image</span>
-                      </>
-                    )}
-                  </Button>
-                </div>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="md"
+                        onClick={handleDownloadOrderImage}
+                        className={`w-full ${
+                          downloaded ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
+                        }`}
+                      >
+                        {downloaded ? (
+                          <>
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                            <span>Image Saved!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Download className="h-4 w-4" aria-hidden="true" />
+                            <span>Download Image</span>
+                          </>
+                        )}
+                      </Button>
+                    </div>
 
-                <div className="space-y-2">
-                  <p className="text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                    Send via (auto-copies text &amp; redirects)
-                  </p>
+                    <div className="space-y-2">
+                      <p className="text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                        Send via (auto-copies text &amp; redirects)
+                      </p>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {smsHref ? (
                       <a
@@ -660,6 +678,17 @@ export default function MenuOrderSheet({
                     ) : null}
                   </div>
                 </div>
+                  </>
+                ) : (
+                  <div className="rounded-2xl border border-sand bg-linen/80 px-4 py-3 text-center">
+                    <p className="text-xs font-semibold text-espresso">
+                      Fill in all required fields (*) above to unlock Copy Order, Download Image &amp; Send options.
+                    </p>
+                    <p className="mt-1 text-[11px] text-terracotta-dark">
+                      Required: {missingRequiredFields.join(', ')}
+                    </p>
+                  </div>
+                )}
               </div>
             </motion.div>
           </>

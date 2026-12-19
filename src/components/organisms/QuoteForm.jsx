@@ -107,6 +107,9 @@ export default function QuoteForm({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!form.name.trim() || !form.phone.trim() || !form.eventType.trim() || !form.venue.trim()) {
+      return;
+    }
     setSubmitted(true);
   };
 
