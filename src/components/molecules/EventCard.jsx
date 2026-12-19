@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import Image from '../atoms/Image.jsx';
 
-export default function EventCard({ event }) {
+export default function EventCard({ event, eager = false }) {
   return (
     <Link
       to={`/events/${event.slug}`}
@@ -12,6 +12,8 @@ export default function EventCard({ event }) {
       <div className="relative overflow-hidden">
         <Image
           image={event.image}
+          eager={eager}
+          sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 400px"
           aspectClass="aspect-[4/3]"
           imgClassName="transition-transform duration-700 group-hover:scale-105"
         />

@@ -1,10 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Head } from 'vite-react-ssg';
 import { UtensilsCrossed } from 'lucide-react';
 
+function buildUnsplashSrcSet(url) {
+  if (!url || !url.includes('images.unsplash.com/')) return undefined;
+  try {
+    const parsed = new URL(url);
+    const widths = [240, 480, 720, 1080, 1400];
+    return widths
+      .map((w) => {
+        const clone = new URL(parsed.toString());
+        clone.searchParams.set('w', String(w));
+        if (!clone.searchParams.has('q')) clone.searchParams.set('q', '72');
+        return `${clone.toString()} ${w}w`;
+      })
+      .join(', ');
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Editorial image atom with explicit dimensions, lazy loading by default,
- * hero preloading support, soft blurred/tinted placeholder, and graceful fallback.
+ * hero preloading support, soft tinted placeholder, responsive srcSet, and graceful fallback.
  */
 export default function Image({
   image,
@@ -23,9 +41,18 @@ export default function Image({
   const resolvedAlt = image?.alt ?? alt ?? '';
   const resolvedWidth = image?.width ?? width;
   const resolvedHeight = image?.height ?? height;
+  const responsiveSrcSet = buildUnsplashSrcSet(resolvedSrc);
 
+  const imgRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [resolvedSrc]);
 
   return (
     <>
@@ -47,21 +74,23 @@ export default function Image({
 
         {!failed && resolvedSrc ? (
           <img
+            ref={imgRef}
             src={resolvedSrc}
+            srcSet={responsiveSrcSet}
+            sizes={responsiveSrcSet ? sizes || '(max-width: 640px) 92vw, 480px' : sizes}
             alt={resolvedAlt}
             width={resolvedWidth}
             height={resolvedHeight}
             loading={eager ? 'eager' : 'lazy'}
-            decoding={eager ? 'sync' : 'async'}
+            decoding="async"
             fetchpriority={eager ? 'high' : undefined}
-            sizes={sizes}
             onLoad={() => setLoaded(true)}
             onError={() => {
               setFailed(true);
               setLoaded(true);
             }}
-            className={`h-full w-full object-cover transition-all duration-700 ${
-              loaded ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-[1.02] blur-sm'
+            className={`h-full w-full object-cover transition-opacity duration-300 ${
+              loaded ? 'opacity-100' : 'opacity-0'
             } ${imgClassName}`}
           />
         ) : (

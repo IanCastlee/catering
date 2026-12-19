@@ -56,7 +56,7 @@ export default function HomePage() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {eventTypes.map((event, idx) => (
               <AnimatedReveal key={event.slug} delay={idx * 0.05}>
-                <EventCard event={event} />
+                <EventCard event={event} eager={idx < 3} />
               </AnimatedReveal>
             ))}
           </div>
