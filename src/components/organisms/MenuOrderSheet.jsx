@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   Crosshair,
+  Download,
   ExternalLink,
   Mail,
   MapPin,
@@ -30,6 +31,7 @@ import {
   getSmsHref,
   getTelHref,
 } from '../../utils/index.js';
+import { downloadOrderCardImage } from '../../utils/orderCardImage.js';
 import Button from '../atoms/Button.jsx';
 
 export default function MenuOrderSheet({
@@ -52,6 +54,7 @@ export default function MenuOrderSheet({
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
 
   const totalCount = useMemo(
     () => selectedItems.reduce((sum, entry) => sum + entry.quantity, 0),
@@ -182,6 +185,47 @@ export default function MenuOrderSheet({
       setTimeout(() => setCopied(false), 4000);
     } catch {
       // Clipboard may be blocked on non-HTTPS; target link still opens
+    }
+  };
+
+  const handleDownloadOrderImage = async () => {
+    try {
+      const brandSlug = String(site.shortName || site.name || 'catering')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-');
+      const refSlug = String(customerName.trim() || occasion || 'order')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-');
+
+      await downloadOrderCardImage({
+        site,
+        contact,
+        eyebrow: 'Menu Order Slip',
+        title: occasion ? `${occasion} Order` : 'Menu Order Summary',
+        details: [
+          customerName.trim() ? { label: 'Customer Name', value: customerName.trim() } : null,
+          customerPhone.trim() ? { label: 'Mobile Number', value: customerPhone.trim() } : null,
+          { label: 'Occasion', value: occasion || 'Not specified' },
+          { label: 'Target Date', value: eventDate || 'To be confirmed' },
+          { label: 'Exact Venue', value: venueAddress.trim() || 'To be provided' },
+          googleMapLink.trim() ? { label: 'Google Maps Pin', value: googleMapLink.trim() } : null,
+        ].filter(Boolean),
+        items: selectedItems.map(({ dish, quantity }) => ({
+          qty: `${quantity}x`,
+          name: dish.name,
+          meta: `${formatPeso(dish.price)} / ${dish.unit || 'order'}`,
+          subtotal: formatPeso(Number(dish.price || 0) * quantity),
+        })),
+        totalLabel: 'Estimated Total',
+        totalText: formatPeso(estimatedTotal),
+        footerNote: orderConfig.priceDisclaimer,
+        filename: `${brandSlug}-${refSlug}.png`,
+      });
+
+      setDownloaded(true);
+      setTimeout(() => setDownloaded(false), 3500);
+    } catch {
+      setDownloaded(false);
     }
   };
 
@@ -510,31 +554,55 @@ export default function MenuOrderSheet({
 
               {/* Sticky Footer Action */}
               <div className="space-y-3 border-t border-sand bg-cream px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 sm:px-6 sm:pb-4">
-                <Button
-                  type="button"
-                  variant={copied ? 'secondary' : 'primary'}
-                  size="md"
-                  onClick={handleCopyMessage}
-                  className={`w-full ${
-                    copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
-                  }`}
-                >
-                  {copied ? (
-                    <>
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                      Order Copied! Ready to Paste
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4" aria-hidden="true" />
-                      Copy Order
-                    </>
-                  )}
-                </Button>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Button
+                    type="button"
+                    variant={copied ? 'secondary' : 'primary'}
+                    size="md"
+                    onClick={handleCopyMessage}
+                    className={`w-full ${
+                      copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
+                    }`}
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        <span>Copied Text!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4" aria-hidden="true" />
+                        <span>Copy Order</span>
+                      </>
+                    )}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    onClick={handleDownloadOrderImage}
+                    className={`w-full ${
+                      downloaded ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
+                    }`}
+                  >
+                    {downloaded ? (
+                      <>
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        <span>Image Saved!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-4 w-4" aria-hidden="true" />
+                        <span>Download Image</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
 
                 <div className="space-y-2">
                   <p className="text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                    Send via (auto-copies order &amp; redirects)
+                    Send via (auto-copies text &amp; redirects)
                   </p>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {smsHref ? (

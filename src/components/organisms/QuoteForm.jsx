@@ -4,6 +4,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Download,
   ExternalLink,
   Mail,
   MessageCircle,
@@ -25,6 +26,7 @@ import {
   getSmsHref,
   getTelHref,
 } from '../../utils/index.js';
+import { downloadOrderCardImage } from '../../utils/orderCardImage.js';
 import Button from '../atoms/Button.jsx';
 
 export default function QuoteForm({
@@ -53,6 +55,7 @@ export default function QuoteForm({
 
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
 
   useEffect(() => {
     const paramPkg = searchParams.get('package');
@@ -114,6 +117,44 @@ export default function QuoteForm({
       setTimeout(() => setCopied(false), 3000);
     } catch {
       setCopied(false);
+    }
+  };
+
+  const handleDownloadImage = async () => {
+    try {
+      const brandSlug = String(site.shortName || site.name || 'catering')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-');
+      const refSlug = String(form.name || selectedEventTitle || 'inquiry')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-');
+
+      await downloadOrderCardImage({
+        site,
+        contact,
+        eyebrow: 'Quote Inquiry Slip',
+        title: `${selectedEventTitle} Inquiry`,
+        details: [
+          { label: 'Client Name', value: form.name },
+          { label: 'Phone / Mobile', value: form.phone },
+          form.email ? { label: 'Email', value: form.email } : null,
+          { label: 'Event Type', value: selectedEventTitle },
+          { label: 'Package', value: selectedPackageName },
+          { label: 'Target Date', value: form.eventDate || 'Flexible / TBD' },
+          { label: 'Estimated Guests', value: form.guestCount || 'TBD' },
+          { label: 'Venue / Town', value: form.venue || location.province },
+          form.notes ? { label: 'Notes / Dishes', value: form.notes } : null,
+        ].filter(Boolean),
+        items: [],
+        footerNote:
+          'Quote summary prepared for confirmation. Pricing and menu inclusions will be finalized by the catering team.',
+        filename: `${brandSlug}-quote-${refSlug}.png`,
+      });
+
+      setDownloaded(true);
+      setTimeout(() => setDownloaded(false), 3500);
+    } catch {
+      setDownloaded(false);
     }
   };
 
@@ -326,27 +367,51 @@ export default function QuoteForm({
           </pre>
 
           <div className="space-y-4">
-            <Button
-              type="button"
-              variant={copied ? 'secondary' : 'primary'}
-              size="lg"
-              onClick={handleCopy}
-              className={`w-full ${
-                copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
-              }`}
-            >
-              {copied ? (
-                <>
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                  Inquiry Copied! Ready to Paste
-                </>
-              ) : (
-                <>
-                  <Copy className="h-4 w-4" aria-hidden="true" />
-                  Copy Inquiry Details
-                </>
-              )}
-            </Button>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <Button
+                type="button"
+                variant={copied ? 'secondary' : 'primary'}
+                size="lg"
+                onClick={handleCopy}
+                className={`w-full ${
+                  copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
+                }`}
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    Inquiry Copied! Ready to Paste
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    Copy Inquiry Details
+                  </>
+                )}
+              </Button>
+
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                onClick={handleDownloadImage}
+                className={`w-full ${
+                  downloaded ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
+                }`}
+              >
+                {downloaded ? (
+                  <>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    Image Saved!
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    Download Image
+                  </>
+                )}
+              </Button>
+            </div>
 
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
