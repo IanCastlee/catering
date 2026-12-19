@@ -24,18 +24,18 @@ export default function DishCard({ dish, quantity = 0, onQuantityChange, onInspe
       aria-label={inspectable ? `View ingredients and details for ${dish.name}` : undefined}
       onClick={inspectable ? () => onInspect(dish) : undefined}
       onKeyDown={inspectable ? handleCardKeyDown : undefined}
-      className={`group relative flex flex-row items-start gap-3 overflow-hidden rounded-2xl border bg-cream p-3 shadow-card transition-all duration-300 hover:shadow-editorial sm:h-full sm:flex-col sm:items-stretch sm:gap-0 sm:p-0 ${
+      className={`group relative flex flex-row items-stretch overflow-hidden rounded-2xl border bg-cream p-0 shadow-card transition-all duration-300 hover:shadow-editorial sm:h-full sm:flex-col sm:items-stretch ${
         inspectable ? 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-terracotta/50' : ''
       } ${quantity > 0 ? 'border-terracotta/60 ring-1 ring-terracotta/25' : 'border-sand'}`}
     >
       <Image
         image={dish.image}
-        sizes="(max-width: 640px) 110px, 400px"
-        aspectClass="h-[5.5rem] w-[5.5rem] shrink-0 rounded-xl sm:h-auto sm:w-full sm:rounded-none sm:aspect-[4/3]"
+        sizes="(max-width: 640px) 120px, 400px"
+        aspectClass="w-28 min-h-[7rem] shrink-0 self-stretch sm:min-h-0 sm:h-auto sm:w-full sm:aspect-[4/3]"
         imgClassName="transition-transform duration-500 group-hover:scale-105"
       />
 
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 sm:p-5">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3 sm:p-5">
         <div className="space-y-1 sm:space-y-2.5">
           {dish.tags?.length > 0 ? (
             <div className="flex flex-wrap gap-1 sm:gap-1.5">
@@ -67,7 +67,7 @@ export default function DishCard({ dish, quantity = 0, onQuantityChange, onInspe
         </div>
 
         {(hasPrice || interactive) && (
-          <div className="flex flex-col items-start gap-2 pt-0.5 sm:flex-row sm:items-center sm:justify-between sm:border-t sm:border-sand/70 sm:pt-3.5">
+          <div className="flex flex-col gap-2 pt-0.5 sm:flex-row sm:items-center sm:justify-between sm:border-t sm:border-sand/70 sm:pt-3.5">
             {hasPrice ? (
               <div className="flex w-full items-baseline gap-1 whitespace-nowrap leading-none sm:w-auto sm:min-w-0">
                 <span className="font-serif text-[17px] font-semibold text-terracotta-dark sm:text-lg">
@@ -85,7 +85,7 @@ export default function DishCard({ dish, quantity = 0, onQuantityChange, onInspe
 
             {interactive ? (
               <div
-                className="shrink-0"
+                className="shrink-0 self-end sm:self-auto"
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
               >

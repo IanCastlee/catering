@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -47,7 +47,7 @@ export default function MenuOrderSheet({
   const [open, setOpen] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
-  const [occasion, setOccasion] = useState(events[0]?.title || 'Birthday');
+  const [occasion, setOccasion] = useState('');
   const [eventDate, setEventDate] = useState('');
   const [venueAddress, setVenueAddress] = useState('');
   const [googleMapLink, setGoogleMapLink] = useState('');
@@ -55,22 +55,55 @@ export default function MenuOrderSheet({
   const [locationError, setLocationError] = useState('');
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [showValidation, setShowValidation] = useState(false);
+  const [shakeActive, setShakeActive] = useState(false);
+
+  const occasionRef = useRef(null);
+  const nameRef = useRef(null);
+  const phoneRef = useRef(null);
+  const venueRef = useRef(null);
+  const shakeTimerRef = useRef(null);
 
   const totalCount = useMemo(
     () => selectedItems.reduce((sum, entry) => sum + entry.quantity, 0),
     [selectedItems]
   );
 
-  const missingRequiredFields = useMemo(() => {
-    const missing = [];
-    if (!customerName.trim()) missing.push('Your Name');
-    if (!customerPhone.trim()) missing.push('Mobile Number');
-    if (!occasion.trim()) missing.push('Occasion');
-    if (!venueAddress.trim()) missing.push('Exact Venue Address');
-    return missing;
-  }, [customerName, customerPhone, occasion, venueAddress]);
+  const missingFields = useMemo(() => {
+    const list = [];
+    if (!occasion.trim()) list.push({ key: 'occasion', label: 'Occasion' });
+    if (!customerName.trim()) list.push({ key: 'name', label: 'Your Name' });
+    if (!customerPhone.trim()) list.push({ key: 'phone', label: 'Mobile Number' });
+    if (!venueAddress.trim()) list.push({ key: 'venue', label: 'Exact Venue Address' });
+    return list;
+  }, [occasion, customerName, customerPhone, venueAddress]);
 
-  const isRequiredComplete = missingRequiredFields.length === 0;
+  const missingRequiredFields = useMemo(
+    () => missingFields.map((item) => item.label),
+    [missingFields]
+  );
+
+  const missingKeys = useMemo(
+    () => new Set(missingFields.map((item) => item.key)),
+    [missingFields]
+  );
+
+  const isRequiredComplete = missingFields.length === 0;
+
+  useEffect(() => {
+    if (isRequiredComplete && showValidation) {
+      setShowValidation(false);
+    }
+  }, [isRequiredComplete, showValidation]);
+
+  useEffect(
+    () => () => {
+      if (shakeTimerRef.current) {
+        window.clearTimeout(shakeTimerRef.current);
+      }
+    },
+    []
+  );
 
   const estimatedTotal = useMemo(
     () =>
@@ -179,7 +212,43 @@ export default function MenuOrderSheet({
     ? getMailtoHref(primaryEmail, `Catering Order — ${occasion}`, bulletedOrderMessage)
     : '';
 
+  const validateBeforeAction = () => {
+    if (isRequiredComplete) return true;
+
+    setShowValidation(true);
+    setShakeActive(false);
+    window.requestAnimationFrame(() => {
+      setShakeActive(true);
+    });
+    if (shakeTimerRef.current) {
+      window.clearTimeout(shakeTimerRef.current);
+    }
+    shakeTimerRef.current = window.setTimeout(() => {
+      setShakeActive(false);
+    }, 480);
+
+    const fieldRefs = {
+      occasion: occasionRef,
+      name: nameRef,
+      phone: phoneRef,
+      venue: venueRef,
+    };
+    const firstKey = missingFields[0]?.key;
+    const targetEl = firstKey ? fieldRefs[firstKey]?.current : null;
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      targetEl.focus({ preventScroll: true });
+    }
+    return false;
+  };
+
+  const getInputBorderClass = (key) =>
+    showValidation && missingKeys.has(key)
+      ? 'border-red-500 bg-red-50/40 ring-2 ring-red-500/20 focus:border-red-600'
+      : 'border-sand bg-cream focus:border-terracotta';
+
   const handleCopyMessage = async () => {
+    if (!validateBeforeAction()) return;
     try {
       await navigator.clipboard.writeText(bulletedOrderMessage);
       setCopied(true);
@@ -199,7 +268,16 @@ export default function MenuOrderSheet({
     }
   };
 
+  const handleSendViaClick = async (e) => {
+    if (!validateBeforeAction()) {
+      e.preventDefault();
+      return;
+    }
+    await handleSendMessenger();
+  };
+
   const handleDownloadOrderImage = async () => {
+    if (!validateBeforeAction()) return;
     try {
       const brandSlug = String(site.shortName || site.name || 'catering')
         .toLowerCase()
@@ -396,7 +474,14 @@ export default function MenuOrderSheet({
                   </h3>
 
                   <div className="grid gap-3.5 sm:grid-cols-2">
-                    <div>
+                    <motion.div
+                      animate={
+                        shakeActive && missingKeys.has('occasion')
+                          ? { x: [0, -8, 8, -6, 6, -3, 3, 0] }
+                          : { x: 0 }
+                      }
+                      transition={{ duration: 0.42 }}
+                    >
                       <label
                         htmlFor="order-occasion"
                         className="mb-1 block text-xs font-semibold uppercase tracking-wider text-espresso"
@@ -404,11 +489,16 @@ export default function MenuOrderSheet({
                         Occasion *
                       </label>
                       <select
+                        ref={occasionRef}
                         id="order-occasion"
+                        required
                         value={occasion}
                         onChange={(e) => setOccasion(e.target.value)}
-                        className="w-full rounded-xl border border-sand bg-cream px-3.5 py-2.5 text-sm text-espresso focus:border-terracotta focus:outline-none"
+                        className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none ${
+                          occasion ? 'text-espresso' : 'text-muted'
+                        } ${getInputBorderClass('occasion')}`}
                       >
+                        <option value="">Select occasion...</option>
                         {events.map((ev) => (
                           <option key={ev.slug} value={ev.title}>
                             {ev.title}
@@ -418,7 +508,7 @@ export default function MenuOrderSheet({
                           Family Gathering / Other
                         </option>
                       </select>
-                    </div>
+                    </motion.div>
 
                     <div>
                       <label
@@ -436,7 +526,14 @@ export default function MenuOrderSheet({
                       />
                     </div>
 
-                    <div>
+                    <motion.div
+                      animate={
+                        shakeActive && missingKeys.has('name')
+                          ? { x: [0, -8, 8, -6, 6, -3, 3, 0] }
+                          : { x: 0 }
+                      }
+                      transition={{ duration: 0.42 }}
+                    >
                       <label
                         htmlFor="order-name"
                         className="mb-1 block text-xs font-semibold uppercase tracking-wider text-espresso"
@@ -444,17 +541,25 @@ export default function MenuOrderSheet({
                         Your Name *
                       </label>
                       <input
+                        ref={nameRef}
                         id="order-name"
                         type="text"
                         required
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="e.g. Maria Reyes"
-                        className="w-full rounded-xl border border-sand bg-cream px-3.5 py-2.5 text-sm text-espresso placeholder:text-muted/70 focus:border-terracotta focus:outline-none"
+                        className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-espresso placeholder:text-muted/70 focus:outline-none ${getInputBorderClass('name')}`}
                       />
-                    </div>
+                    </motion.div>
 
-                    <div>
+                    <motion.div
+                      animate={
+                        shakeActive && missingKeys.has('phone')
+                          ? { x: [0, -8, 8, -6, 6, -3, 3, 0] }
+                          : { x: 0 }
+                      }
+                      transition={{ duration: 0.42 }}
+                    >
                       <label
                         htmlFor="order-phone"
                         className="mb-1 block text-xs font-semibold uppercase tracking-wider text-espresso"
@@ -462,18 +567,26 @@ export default function MenuOrderSheet({
                         Mobile Number *
                       </label>
                       <input
+                        ref={phoneRef}
                         id="order-phone"
                         type="tel"
                         required
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         placeholder="09XX XXX XXXX"
-                        className="w-full rounded-xl border border-sand bg-cream px-3.5 py-2.5 text-sm text-espresso placeholder:text-muted/70 focus:border-terracotta focus:outline-none"
+                        className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-espresso placeholder:text-muted/70 focus:outline-none ${getInputBorderClass('phone')}`}
                       />
-                    </div>
+                    </motion.div>
                   </div>
 
-                  <div>
+                  <motion.div
+                    animate={
+                      shakeActive && missingKeys.has('venue')
+                        ? { x: [0, -8, 8, -6, 6, -3, 3, 0] }
+                        : { x: 0 }
+                    }
+                    transition={{ duration: 0.42 }}
+                  >
                     <label
                       htmlFor="order-venue"
                       className="mb-1 block text-xs font-semibold uppercase tracking-wider text-espresso"
@@ -481,15 +594,16 @@ export default function MenuOrderSheet({
                       Exact Venue Address *
                     </label>
                     <textarea
+                      ref={venueRef}
                       id="order-venue"
                       rows={2}
                       required
                       value={venueAddress}
                       onChange={(e) => setVenueAddress(e.target.value)}
                       placeholder="House/Hall No., Street, Barangay, Municipality/City, Landmark"
-                      className="w-full rounded-xl border border-sand bg-cream px-3.5 py-2.5 text-sm text-espresso placeholder:text-muted/70 focus:border-terracotta focus:outline-none"
+                      className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-espresso placeholder:text-muted/70 focus:outline-none ${getInputBorderClass('venue')}`}
                     />
-                  </div>
+                  </motion.div>
 
                   <div className="space-y-2">
                     <label
@@ -542,25 +656,23 @@ export default function MenuOrderSheet({
                     <span className="text-xs font-semibold uppercase tracking-wider text-muted">
                       Bulleted Order Preview
                     </span>
-                    {isRequiredComplete ? (
-                      <button
-                        type="button"
-                        onClick={handleCopyMessage}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-terracotta hover:underline"
-                      >
-                        {copied ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-sage" aria-hidden="true" />
-                            <span className="text-sage">Copied!</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Copy Bulleted Text</span>
-                          </>
-                        )}
-                      </button>
-                    ) : null}
+                    <button
+                      type="button"
+                      onClick={handleCopyMessage}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-terracotta hover:underline"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-sage" aria-hidden="true" />
+                          <span className="text-sage">Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Copy Bulleted Text</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                   <pre className="whitespace-pre-wrap rounded-2xl border border-sand bg-linen/60 p-4 font-sans text-xs leading-relaxed text-espresso">
                     {bulletedOrderMessage}
@@ -570,63 +682,75 @@ export default function MenuOrderSheet({
 
               {/* Sticky Footer Action */}
               <div className="space-y-3 border-t border-sand bg-cream px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 sm:px-6 sm:pb-4">
-                {isRequiredComplete ? (
-                  <>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <Button
-                        type="button"
-                        variant={copied ? 'secondary' : 'primary'}
-                        size="md"
-                        onClick={handleCopyMessage}
-                        className={`w-full ${
-                          copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
-                        }`}
-                      >
-                        {copied ? (
-                          <>
-                            <Check className="h-4 w-4" aria-hidden="true" />
-                            <span>Copied Text!</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-4 w-4" aria-hidden="true" />
-                            <span>Copy Order</span>
-                          </>
-                        )}
-                      </Button>
+                {showValidation && !isRequiredComplete ? (
+                  <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-center text-[11px] font-medium text-red-700">
+                    Please fill in required (*): {missingRequiredFields.join(', ')}
+                  </p>
+                ) : null}
 
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="md"
-                        onClick={handleDownloadOrderImage}
-                        className={`w-full ${
-                          downloaded ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
-                        }`}
-                      >
-                        {downloaded ? (
-                          <>
-                            <Check className="h-4 w-4" aria-hidden="true" />
-                            <span>Image Saved!</span>
-                          </>
-                        ) : (
-                          <>
-                            <Download className="h-4 w-4" aria-hidden="true" />
-                            <span>Download Image</span>
-                          </>
-                        )}
-                      </Button>
-                    </div>
+                <motion.div
+                  animate={
+                    shakeActive && !isRequiredComplete
+                      ? { x: [0, -7, 7, -5, 5, 0] }
+                      : { x: 0 }
+                  }
+                  transition={{ duration: 0.4 }}
+                  className="grid grid-cols-2 gap-2.5"
+                >
+                  <Button
+                    type="button"
+                    variant={copied ? 'secondary' : 'primary'}
+                    size="md"
+                    onClick={handleCopyMessage}
+                    className={`w-full ${
+                      copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
+                    }`}
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        <span>Copied Text!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4" aria-hidden="true" />
+                        <span>Copy Order</span>
+                      </>
+                    )}
+                  </Button>
 
-                    <div className="space-y-2">
-                      <p className="text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                        Send via (auto-copies text &amp; redirects)
-                      </p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    onClick={handleDownloadOrderImage}
+                    className={`w-full ${
+                      downloaded ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
+                    }`}
+                  >
+                    {downloaded ? (
+                      <>
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        <span>Image Saved!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-4 w-4" aria-hidden="true" />
+                        <span>Download Image</span>
+                      </>
+                    )}
+                  </Button>
+                </motion.div>
+
+                <div className="space-y-2">
+                  <p className="text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                    Send via (auto-copies text &amp; redirects)
+                  </p>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {smsHref ? (
                       <a
                         href={smsHref}
-                        onClick={handleSendMessenger}
+                        onClick={handleSendViaClick}
                         className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
                       >
                         <MessageSquare className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
@@ -639,7 +763,7 @@ export default function MenuOrderSheet({
                         href={facebookUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={handleSendMessenger}
+                        onClick={handleSendViaClick}
                         className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
                       >
                         <ExternalLink className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
@@ -650,7 +774,7 @@ export default function MenuOrderSheet({
                     {contact.messengerUrl ? (
                       <a
                         href={messengerHref}
-                        onClick={handleSendMessenger}
+                        onClick={handleSendViaClick}
                         className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
                       >
                         <MessageCircle className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
@@ -661,7 +785,7 @@ export default function MenuOrderSheet({
                     {mailHref ? (
                       <a
                         href={mailHref}
-                        onClick={handleSendMessenger}
+                        onClick={handleSendViaClick}
                         className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
                       >
                         <Mail className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
@@ -678,17 +802,6 @@ export default function MenuOrderSheet({
                     ) : null}
                   </div>
                 </div>
-                  </>
-                ) : (
-                  <div className="rounded-2xl border border-sand bg-linen/80 px-4 py-3 text-center">
-                    <p className="text-xs font-semibold text-espresso">
-                      Fill in all required fields (*) above to unlock Copy Order, Download Image &amp; Send options.
-                    </p>
-                    <p className="mt-1 text-[11px] text-terracotta-dark">
-                      Required: {missingRequiredFields.join(', ')}
-                    </p>
-                  </div>
-                )}
               </div>
             </motion.div>
           </>
