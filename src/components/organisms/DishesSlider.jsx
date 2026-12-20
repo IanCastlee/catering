@@ -76,7 +76,7 @@ export default function DishesSlider({ categories = menu }) {
 
         <div
           ref={scrollRef}
-          className="-mx-4 mt-3.5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-10 sm:gap-6 sm:px-0 sm:pb-4"
+          className="-mx-4 mt-3.5 flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden touch-pan-x px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-10 sm:gap-6 sm:px-0 sm:py-0 sm:pb-4"
         >
           {signatureDishes.map((dish) => (
             <Link
