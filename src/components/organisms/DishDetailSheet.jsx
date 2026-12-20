@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Check, Minus, Plus, Sparkles, Utensils, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check, Minus, Plus, Sparkles, Utensils, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { formatPeso } from '../../utils/index.js';
 import Badge from '../atoms/Badge.jsx';
@@ -9,6 +10,7 @@ export default function DishDetailSheet({
   dish,
   quantity = 0,
   onQuantityChange,
+  orderMenuTo = '/menu',
   onClose,
 }) {
   useEffect(() => {
@@ -188,7 +190,16 @@ export default function DishDetailSheet({
                     <span>Add to Order</span>
                   </button>
                 )
-              ) : null}
+              ) : (
+                <Link
+                  to={orderMenuTo}
+                  onClick={onClose}
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#1F3B2D] px-5 text-sm font-semibold text-cream shadow-sm transition-colors hover:bg-espresso active:scale-95"
+                >
+                  <span>Order in Menu</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              )}
             </div>
           </motion.div>
         </>

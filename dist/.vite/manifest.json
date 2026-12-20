@@ -1,6 +1,6 @@
 {
-  "_client-jXvhoRJn.js": {
-    "file": "assets/client-jXvhoRJn.js",
+  "_client-B82F0LG9.js": {
+    "file": "assets/client-B82F0LG9.js",
     "name": "client",
     "isDynamicEntry": true,
     "imports": [
@@ -8,15 +8,15 @@
     ]
   },
   "index.html": {
-    "file": "assets/app-CWnF_1PO.js",
+    "file": "assets/app-_jMKEqQp.js",
     "name": "app",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "_client-jXvhoRJn.js"
+      "_client-B82F0LG9.js"
     ],
     "css": [
-      "assets/app-DZ8fP8lU.css"
+      "assets/app-Bt2UAdVZ.css"
     ],
     "assets": [
       "assets/cormorant-garamond-cyrillic-ext-400-normal-W3Dto7M0.woff2",

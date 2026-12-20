@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Search, Sparkles, X } from 'lucide-react';
 import { menu, menuOrderConfig } from '../data/dummyData.js';
 import SEO from '../components/atoms/SEO.jsx';
 import JsonLd from '../components/atoms/JsonLd.jsx';
@@ -11,14 +12,41 @@ import MenuOrderSheet from '../components/organisms/MenuOrderSheet.jsx';
 import DishDetailSheet from '../components/organisms/DishDetailSheet.jsx';
 
 export default function MenuPage() {
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [searchParams] = useSearchParams();
+  const [activeCategory, setActiveCategory] = useState(
+    () => searchParams.get('category') || 'all'
+  );
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
   const [quantities, setQuantities] = useState({});
   const [inspectedDish, setInspectedDish] = useState(null);
 
-  const visibleCategories =
-    activeCategory === 'all'
-      ? menu
-      : menu.filter((cat) => cat.slug === activeCategory);
+  useEffect(() => {
+    const paramCat = searchParams.get('category');
+    const paramQ = searchParams.get('q');
+    if (paramCat) setActiveCategory(paramCat);
+    if (paramQ !== null) setSearchQuery(paramQ);
+  }, [searchParams]);
+
+  const visibleCategories = useMemo(() => {
+    const base =
+      activeCategory === 'all'
+        ? menu
+        : menu.filter((cat) => cat.slug === activeCategory);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+
+    return base
+      .map((cat) => ({
+        ...cat,
+        items: cat.items.filter(
+          (dish) =>
+            dish.name.toLowerCase().includes(q) ||
+            dish.description.toLowerCase().includes(q) ||
+            (dish.tags || []).some((t) => t.toLowerCase().includes(q))
+        ),
+      }))
+      .filter((cat) => cat.items.length > 0);
+  }, [activeCategory, searchQuery]);
 
   const allDishesMap = useMemo(() => {
     const map = new Map();
@@ -67,13 +95,40 @@ export default function MenuPage() {
 
       <section className="border-b border-sand bg-linen/60 py-6 sm:py-16 lg:py-20">
         <div className="editorial-container">
-          <div className="sm:hidden">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-terracotta">
-              Tap + Add to Order
-            </span>
-            <h1 className="mt-1 font-serif text-3xl font-medium text-espresso">
-              Our Catering Menu
-            </h1>
+          <div className="space-y-3 sm:hidden">
+            <div>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-terracotta">
+                Categories
+              </span>
+              <h1 className="mt-0.5 font-serif text-3xl font-medium text-espresso">
+                Our Catering Menu
+              </h1>
+            </div>
+
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search dish or ingredient..."
+                aria-label="Search menu dishes"
+                className="w-full rounded-full border border-espresso/20 bg-cream py-2 pl-9 pr-9 text-sm text-espresso placeholder:text-muted focus:border-[#1F3B2D] focus:outline-none"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear menu search"
+                  className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-linen text-espresso"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              ) : null}
+            </div>
           </div>
 
           <div className="hidden sm:block">
@@ -105,10 +160,10 @@ export default function MenuPage() {
               role="tab"
               aria-selected={activeCategory === 'all'}
               onClick={() => setActiveCategory('all')}
-              className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors ${
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors sm:px-4 sm:py-2 sm:text-xs sm:font-medium sm:normal-case sm:tracking-wide ${
                 activeCategory === 'all'
-                  ? 'bg-espresso text-cream'
-                  : 'border border-sand bg-cream text-mocha hover:border-terracotta hover:text-espresso'
+                  ? 'border-[#1F3B2D] bg-[#1F3B2D] text-cream sm:border-espresso sm:bg-espresso'
+                  : 'border-espresso/25 bg-cream text-espresso sm:border-sand sm:text-mocha sm:hover:border-terracotta sm:hover:text-espresso'
               }`}
             >
               All
@@ -122,10 +177,10 @@ export default function MenuPage() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveCategory(category.slug)}
-                  className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors ${
+                  className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors sm:px-4 sm:py-2 sm:text-xs sm:font-medium sm:normal-case sm:tracking-wide ${
                     isSelected
-                      ? 'bg-espresso text-cream'
-                      : 'border border-sand bg-cream text-mocha hover:border-terracotta hover:text-espresso'
+                      ? 'border-[#1F3B2D] bg-[#1F3B2D] text-cream sm:border-espresso sm:bg-espresso'
+                      : 'border-espresso/25 bg-cream text-espresso sm:border-sand sm:text-mocha sm:hover:border-terracotta sm:hover:text-espresso'
                   }`}
                 >
                   {category.title}
@@ -138,6 +193,24 @@ export default function MenuPage() {
 
       <section className="py-8 sm:py-16 lg:py-24">
         <div className="editorial-container space-y-8 sm:space-y-16">
+          {visibleCategories.length === 0 ? (
+            <div className="rounded-2xl border border-sand bg-linen/70 p-6 text-center">
+              <p className="text-sm font-medium text-mocha">
+                No menu dishes matched &ldquo;{searchQuery}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveCategory('all');
+                }}
+                className="mt-2 text-xs font-semibold text-[#1F3B2D] underline underline-offset-4"
+              >
+                Reset filters &amp; show all dishes
+              </button>
+            </div>
+          ) : null}
+
           {visibleCategories.map((category) => (
             <div key={category.slug} id={category.slug} className="space-y-3.5 sm:space-y-6">
               <div className="flex items-baseline justify-between border-b border-sand pb-2.5 sm:block sm:pb-4">

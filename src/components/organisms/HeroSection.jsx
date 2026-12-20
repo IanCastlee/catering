@@ -92,7 +92,7 @@ export default function HeroSection({
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-[38svh] w-full flex-col justify-between overflow-hidden bg-espresso pt-16 text-cream sm:min-h-[100svh] sm:pt-28"
+      className="relative hidden min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-espresso pt-28 text-cream sm:flex"
     >
       {/* Parallax & Slow Ken Burns Background */}
       <motion.div
