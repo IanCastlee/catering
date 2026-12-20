@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { packages } from '../data/dummyData.js';
 import SEO from '../components/atoms/SEO.jsx';
 import JsonLd from '../components/atoms/JsonLd.jsx';
@@ -6,8 +6,11 @@ import SectionHeading from '../components/atoms/SectionHeading.jsx';
 import PackageCard from '../components/molecules/PackageCard.jsx';
 import AnimatedReveal from '../components/atoms/AnimatedReveal.jsx';
 import CTASection from '../components/organisms/CTASection.jsx';
+import PackageOrderSheet from '../components/organisms/PackageOrderSheet.jsx';
 
 export default function PackagesPage() {
+  const [selectedPackage, setSelectedPackage] = useState(null);
+
   return (
     <>
       <SEO path="/packages" />
@@ -46,12 +49,18 @@ export default function PackagesPage() {
           <div className="grid gap-4 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
             {packages.map((pkg, idx) => (
               <AnimatedReveal key={pkg.slug} delay={idx * 0.05}>
-                <PackageCard pkg={pkg} />
+                <PackageCard pkg={pkg} onInquire={setSelectedPackage} />
               </AnimatedReveal>
             ))}
           </div>
         </div>
       </section>
+
+      <PackageOrderSheet
+        selectedPackage={selectedPackage}
+        open={Boolean(selectedPackage)}
+        onClose={() => setSelectedPackage(null)}
+      />
 
       <CTASection
         eyebrow="Custom Headcount & Add-ons"

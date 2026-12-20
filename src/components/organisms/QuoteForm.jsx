@@ -1,16 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  Check,
-  CheckCircle2,
-  Copy,
-  Download,
-  ExternalLink,
-  Mail,
-  MessageCircle,
-  MessageSquare,
-  Phone,
-} from 'lucide-react';
+import { CheckCircle2, Phone } from 'lucide-react';
 import {
   contactInfo,
   eventTypes,
@@ -21,13 +11,14 @@ import {
 } from '../../data/dummyData.js';
 import {
   formatPhone,
-  getMailtoHref,
   getMessengerHref,
   getSmsHref,
   getTelHref,
 } from '../../utils/index.js';
 import { downloadOrderCardImage } from '../../utils/orderCardImage.js';
 import Button from '../atoms/Button.jsx';
+import OrderActionButtons from '../molecules/OrderActionButtons.jsx';
+import OrderChannelsRow from '../molecules/OrderChannelsRow.jsx';
 
 export default function QuoteForm({
   site = siteInfo,
@@ -56,6 +47,8 @@ export default function QuoteForm({
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [hasDownloadedSlip, setHasDownloadedSlip] = useState(false);
+  const [hasCopiedSlip, setHasCopiedSlip] = useState(false);
 
   useEffect(() => {
     const paramPkg = searchParams.get('package');
@@ -116,9 +109,11 @@ export default function QuoteForm({
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(summaryText);
+      setHasCopiedSlip(true);
       setCopied(true);
       setTimeout(() => setCopied(false), 3000);
     } catch {
+      setHasCopiedSlip(true);
       setCopied(false);
     }
   };
@@ -154,6 +149,7 @@ export default function QuoteForm({
         filename: `${brandSlug}-quote-${refSlug}.png`,
       });
 
+      setHasDownloadedSlip(true);
       setDownloaded(true);
       setTimeout(() => setDownloaded(false), 3500);
     } catch {
@@ -162,10 +158,8 @@ export default function QuoteForm({
   };
 
   const primaryPhone = contact.phones?.[0];
-  const primaryEmail = contact.emails?.[0]?.address || '';
   const facebookUrl =
     socials.find((s) => s.platform === 'Facebook')?.url || contact.messengerUrl;
-  const mailSubject = `Catering Quote Inquiry — ${selectedEventTitle} (${form.eventDate || 'Date TBD'})`;
   const smsHref = primaryPhone
     ? getSmsHref(primaryPhone.intl || primaryPhone.number, summaryText)
     : '';
@@ -180,8 +174,8 @@ export default function QuoteForm({
           Request a Tailored Quote
         </h2>
         <p className="text-sm leading-relaxed text-mocha">
-          Share your gathering details below and choose how you would like to send your inquiry—by
-          email, Messenger, or phone.
+          Share your gathering details below, download your inquiry slip, and send directly via
+          Facebook, Messenger, or SMS text.
         </p>
       </div>
 
@@ -221,43 +215,26 @@ export default function QuoteForm({
             </div>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="quote-email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-espresso">
-                Email Address (Optional)
-              </label>
-              <input
-                id="quote-email"
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={handleChange}
-                placeholder="you@example.com"
-                className="w-full rounded-xl border border-sand bg-linen/40 px-4 py-3 text-sm text-espresso placeholder:text-muted/70 focus:border-terracotta focus:bg-cream focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="quote-event" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-espresso">
-                Event Type *
-              </label>
-              <select
-                id="quote-event"
-                name="eventType"
-                required
-                value={form.eventType}
-                onChange={handleChange}
-                className="w-full rounded-xl border border-sand bg-linen/40 px-4 py-3 text-sm text-espresso focus:border-terracotta focus:bg-cream focus:outline-none"
-              >
-                <option value="">Select event type</option>
-                {events.map((ev) => (
-                  <option key={ev.slug} value={ev.slug}>
-                    {ev.title}
-                  </option>
-                ))}
-                <option value="Other Celebration">Other Celebration</option>
-              </select>
-            </div>
+          <div>
+            <label htmlFor="quote-event" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-espresso">
+              Event Type *
+            </label>
+            <select
+              id="quote-event"
+              name="eventType"
+              required
+              value={form.eventType}
+              onChange={handleChange}
+              className="w-full rounded-xl border border-sand bg-linen/40 px-4 py-3 text-sm text-espresso focus:border-terracotta focus:bg-cream focus:outline-none"
+            >
+              <option value="">Select event type</option>
+              {events.map((ev) => (
+                <option key={ev.slug} value={ev.slug}>
+                  {ev.title}
+                </option>
+              ))}
+              <option value="Other Celebration">Other Celebration</option>
+            </select>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-3">
@@ -370,123 +347,43 @@ export default function QuoteForm({
           </pre>
 
           <div className="space-y-4">
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <OrderActionButtons
+              downloaded={downloaded}
+              copied={copied}
+              onDownload={handleDownloadImage}
+              onCopy={handleCopy}
+            />
+
+            {hasDownloadedSlip || hasCopiedSlip ? (
+              <OrderChannelsRow
+                mode={
+                  hasDownloadedSlip && hasCopiedSlip
+                    ? 'all'
+                    : hasDownloadedSlip
+                      ? 'fb'
+                      : 'sms'
+                }
+                smsHref={smsHref}
+                primaryPhoneNumber={primaryPhone?.number || ''}
+                facebookUrl={facebookUrl}
+                messengerUrl={contact.messengerUrl}
+                messengerHref={messengerHref}
+                brandName={site.name}
+                onChannelClick={handleCopy}
+              />
+            ) : null}
+
+            {primaryPhone ? (
               <Button
-                type="button"
-                variant={copied ? 'secondary' : 'primary'}
-                size="lg"
-                onClick={handleCopy}
-                className={`w-full ${
-                  copied ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
-                }`}
+                href={getTelHref(primaryPhone.intl || primaryPhone.number)}
+                variant="ghost"
+                size="sm"
+                className="w-full"
               >
-                {copied ? (
-                  <>
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    Inquiry Copied! Ready to Paste
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4" aria-hidden="true" />
-                    Copy Inquiry Details
-                  </>
-                )}
+                <Phone className="h-4 w-4 text-terracotta" aria-hidden="true" />
+                Call {formatPhone(primaryPhone)}
               </Button>
-
-              <Button
-                type="button"
-                variant="secondary"
-                size="lg"
-                onClick={handleDownloadImage}
-                className={`w-full ${
-                  downloaded ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
-                }`}
-              >
-                {downloaded ? (
-                  <>
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    Image Saved!
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    Download Image
-                  </>
-                )}
-              </Button>
-            </div>
-
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-                Send via (auto-copies details &amp; redirects)
-              </p>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                {smsHref ? (
-                  <Button
-                    href={smsHref}
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleCopy}
-                    className="w-full"
-                  >
-                    <MessageSquare className="h-4 w-4 text-terracotta" aria-hidden="true" />
-                    SMS ({primaryPhone.number})
-                  </Button>
-                ) : null}
-
-                {facebookUrl ? (
-                  <Button
-                    href={facebookUrl}
-                    external
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleCopy}
-                    className="w-full"
-                  >
-                    <ExternalLink className="h-4 w-4 text-terracotta" aria-hidden="true" />
-                    Owner FB
-                  </Button>
-                ) : null}
-
-                {contact.messengerUrl ? (
-                  <Button
-                    href={messengerHref}
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleCopy}
-                    className="w-full"
-                  >
-                    <MessageCircle className="h-4 w-4 text-terracotta" aria-hidden="true" />
-                    Messenger
-                  </Button>
-                ) : null}
-
-                {primaryEmail ? (
-                  <Button
-                    href={getMailtoHref(primaryEmail, mailSubject, summaryText)}
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleCopy}
-                    className="w-full"
-                  >
-                    <Mail className="h-4 w-4 text-terracotta" aria-hidden="true" />
-                    Email
-                  </Button>
-                ) : null}
-
-                {primaryPhone ? (
-                  <Button
-                    href={getTelHref(primaryPhone.intl || primaryPhone.number)}
-                    variant="ghost"
-                    size="sm"
-                    className="w-full"
-                  >
-                    <Phone className="h-4 w-4 text-terracotta" aria-hidden="true" />
-                    Call {formatPhone(primaryPhone)}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
+            ) : null}
           </div>
 
           <button

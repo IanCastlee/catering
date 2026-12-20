@@ -3,14 +3,9 @@ import {
   Check,
   Copy,
   Crosshair,
-  Download,
   ExternalLink,
-  Mail,
   MapPin,
-  MessageCircle,
-  MessageSquare,
   Minus,
-  Phone,
   Plus,
   ShoppingBag,
   Trash2,
@@ -26,13 +21,13 @@ import {
 } from '../../data/dummyData.js';
 import {
   formatPeso,
-  getMailtoHref,
   getMessengerHref,
   getSmsHref,
-  getTelHref,
 } from '../../utils/index.js';
 import { downloadOrderCardImage } from '../../utils/orderCardImage.js';
 import Button from '../atoms/Button.jsx';
+import OrderActionButtons from '../molecules/OrderActionButtons.jsx';
+import OrderChannelsRow from '../molecules/OrderChannelsRow.jsx';
 
 export default function MenuOrderSheet({
   selectedItems = [],
@@ -56,6 +51,7 @@ export default function MenuOrderSheet({
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [hasDownloadedOrder, setHasDownloadedOrder] = useState(false);
+  const [hasCopiedOrder, setHasCopiedOrder] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
   const [shakeActive, setShakeActive] = useState(false);
 
@@ -200,17 +196,10 @@ export default function MenuOrderSheet({
   );
 
   const primaryPhone = contact.phones?.[0];
-  const primaryEmail = contact.emails?.[0]?.address || '';
   const facebookUrl =
     socials.find((s) => s.platform === 'Facebook')?.url || contact.messengerUrl;
   const smsHref = primaryPhone
     ? getSmsHref(primaryPhone.intl || primaryPhone.number, bulletedOrderMessage)
-    : '';
-  const telHref = primaryPhone
-    ? getTelHref(primaryPhone.intl || primaryPhone.number)
-    : '';
-  const mailHref = primaryEmail
-    ? getMailtoHref(primaryEmail, `Catering Order — ${occasion}`, bulletedOrderMessage)
     : '';
 
   const validateBeforeAction = () => {
@@ -252,9 +241,11 @@ export default function MenuOrderSheet({
     if (!validateBeforeAction()) return;
     try {
       await navigator.clipboard.writeText(bulletedOrderMessage);
+      setHasCopiedOrder(true);
       setCopied(true);
       setTimeout(() => setCopied(false), 3500);
     } catch {
+      setHasCopiedOrder(true);
       setCopied(false);
     }
   };
@@ -698,93 +689,32 @@ export default function MenuOrderSheet({
                   }
                   transition={{ duration: 0.4 }}
                 >
-                  <Button
-                    type="button"
-                    variant={downloaded ? 'secondary' : 'primary'}
-                    size="md"
-                    onClick={handleDownloadOrderImage}
-                    className={`w-full ${
-                      downloaded ? 'border-sage bg-sage-soft text-sage hover:bg-sage-soft' : ''
-                    }`}
-                  >
-                    {downloaded ? (
-                      <>
-                        <Check className="h-4 w-4" aria-hidden="true" />
-                        <span>Order Downloaded!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Download className="h-4 w-4" aria-hidden="true" />
-                        <span>Download Order</span>
-                      </>
-                    )}
-                  </Button>
+                  <OrderActionButtons
+                    downloaded={downloaded}
+                    copied={copied}
+                    onDownload={handleDownloadOrderImage}
+                    onCopy={handleCopyMessage}
+                  />
                 </motion.div>
 
-                {hasDownloadedOrder && isRequiredComplete ? (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="space-y-2"
-                  >
-                    <p className="text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                      Send via:
-                    </p>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {smsHref ? (
-                        <a
-                          href={smsHref}
-                          onClick={handleSendViaClick}
-                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
-                        >
-                          <MessageSquare className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                          <span>SMS ({primaryPhone.number})</span>
-                        </a>
-                      ) : null}
-
-                      {facebookUrl ? (
-                        <a
-                          href={facebookUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={handleSendViaClick}
-                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                          <span>Owner FB</span>
-                        </a>
-                      ) : null}
-
-                      {contact.messengerUrl ? (
-                        <a
-                          href={messengerHref}
-                          onClick={handleSendViaClick}
-                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
-                        >
-                          <MessageCircle className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                          <span>Messenger</span>
-                        </a>
-                      ) : null}
-
-                      {mailHref ? (
-                        <a
-                          href={mailHref}
-                          onClick={handleSendViaClick}
-                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
-                        >
-                          <Mail className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                          <span>Email</span>
-                        </a>
-                      ) : telHref ? (
-                        <a
-                          href={telHref}
-                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sand bg-linen/70 px-3 text-xs font-semibold text-espresso transition-colors hover:border-terracotta hover:text-terracotta"
-                        >
-                          <Phone className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                          <span>Call</span>
-                        </a>
-                      ) : null}
-                    </div>
+                {(hasDownloadedOrder || hasCopiedOrder) && isRequiredComplete ? (
+                  <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+                    <OrderChannelsRow
+                      mode={
+                        hasDownloadedOrder && hasCopiedOrder
+                          ? 'all'
+                          : hasDownloadedOrder
+                            ? 'fb'
+                            : 'sms'
+                      }
+                      smsHref={smsHref}
+                      primaryPhoneNumber={primaryPhone?.number || ''}
+                      facebookUrl={facebookUrl}
+                      messengerUrl={contact.messengerUrl}
+                      messengerHref={messengerHref}
+                      brandName={site.name}
+                      onChannelClick={handleSendViaClick}
+                    />
                   </motion.div>
                 ) : null}
               </div>

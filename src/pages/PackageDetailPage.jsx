@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Users, Utensils } from 'lucide-react';
 import { packages } from '../data/dummyData.js';
@@ -9,9 +9,11 @@ import Badge from '../components/atoms/Badge.jsx';
 import Button from '../components/atoms/Button.jsx';
 import FAQItem from '../components/molecules/FAQItem.jsx';
 import CTASection from '../components/organisms/CTASection.jsx';
+import PackageOrderSheet from '../components/organisms/PackageOrderSheet.jsx';
 
 export default function PackageDetailPage() {
   const { slug } = useParams();
+  const [orderSheetOpen, setOrderSheetOpen] = useState(false);
   const pkg = packages.find((item) => item.slug === slug);
 
   if (!pkg) {
@@ -95,8 +97,13 @@ export default function PackageDetailPage() {
               </div>
 
               <div className="flex flex-wrap gap-3 pt-1">
-                <Button to={`/contact?package=${pkg.slug}`} variant="primary" size="lg">
-                  Request a Quote for This Package
+                <Button
+                  type="button"
+                  onClick={() => setOrderSheetOpen(true)}
+                  variant="primary"
+                  size="lg"
+                >
+                  Inquire / Order This Package
                 </Button>
                 <Button to="/menu" variant="secondary" size="lg">
                   Explore Menu Options
@@ -191,6 +198,12 @@ export default function PackageDetailPage() {
           </div>
         </div>
       </section>
+
+      <PackageOrderSheet
+        selectedPackage={pkg}
+        open={orderSheetOpen}
+        onClose={() => setOrderSheetOpen(false)}
+      />
 
       <CTASection
         eyebrow="Check Date Availability"

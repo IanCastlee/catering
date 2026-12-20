@@ -4,7 +4,7 @@ import Image from '../atoms/Image.jsx';
 import Badge from '../atoms/Badge.jsx';
 import Button from '../atoms/Button.jsx';
 
-export default function PackageCard({ pkg, showImage = true }) {
+export default function PackageCard({ pkg, showImage = true, onInquire }) {
   const previewInclusions = [
     ...(pkg.inclusions?.menuItems?.slice(0, 3) || []),
     ...(pkg.inclusions?.serviceAndSetup?.slice(0, 2) || []),
@@ -67,14 +67,26 @@ export default function PackageCard({ pkg, showImage = true }) {
             <Button to={`/packages/${pkg.slug}`} variant="secondary" size="sm" className="flex-1">
               Details
             </Button>
-            <Button
-              to={`/contact?package=${pkg.slug}`}
-              variant="primary"
-              size="sm"
-              className="flex-1"
-            >
-              Inquire
-            </Button>
+            {typeof onInquire === 'function' ? (
+              <Button
+                type="button"
+                onClick={() => onInquire(pkg)}
+                variant="primary"
+                size="sm"
+                className="flex-1"
+              >
+                Inquire
+              </Button>
+            ) : (
+              <Button
+                to={`/contact?package=${pkg.slug}`}
+                variant="primary"
+                size="sm"
+                className="flex-1"
+              >
+                Inquire
+              </Button>
+            )}
           </div>
         </div>
       </div>
