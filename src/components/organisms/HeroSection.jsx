@@ -82,7 +82,7 @@ export default function HeroSection({
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-espresso pt-24 text-cream sm:pt-28"
+      className="relative flex min-h-[38svh] w-full flex-col justify-between overflow-hidden bg-espresso pt-16 text-cream sm:min-h-[100svh] sm:pt-28"
     >
       {/* Parallax & Slow Ken Burns Background */}
       <motion.div
@@ -129,15 +129,15 @@ export default function HeroSection({
       {/* Main Split Editorial Content */}
       <motion.div
         style={{ y: contentParallaxY }}
-        className="editorial-container relative z-10 my-auto grid items-center gap-10 py-8 lg:grid-cols-12 lg:gap-12"
+        className="editorial-container relative z-10 my-auto grid items-center gap-6 py-5 sm:gap-10 sm:py-8 lg:grid-cols-12 lg:gap-12"
       >
-        <div className="space-y-6 lg:col-span-7">
+        <div className="space-y-4 sm:space-y-6 lg:col-span-7">
           {/* Location badge with subtle live pulse */}
           <motion.div
             initial={{ y: 14 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-flex items-center gap-2.5 rounded-full border border-cream/25 bg-espresso/55 px-4 py-1.5 text-xs font-medium tracking-wide text-champagne backdrop-blur-md"
+            className="inline-flex items-center gap-2 rounded-full border border-cream/25 bg-espresso/55 px-3 py-1 text-[11px] font-medium tracking-wide text-champagne backdrop-blur-md sm:gap-2.5 sm:px-4 sm:py-1.5 sm:text-xs"
           >
             <span className="relative flex h-2 w-2" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-champagne opacity-75" />
@@ -154,17 +154,23 @@ export default function HeroSection({
             initial={{ y: 24 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="font-serif text-4xl font-medium leading-[1.03] tracking-tight text-cream drop-shadow-[0_2px_14px_rgba(20,12,10,0.55)] sm:text-6xl lg:text-[4.5rem]"
+            className="font-serif text-[1.85rem] font-medium leading-[1.1] tracking-tight text-cream drop-shadow-[0_2px_14px_rgba(20,12,10,0.55)] sm:text-6xl sm:leading-[1.03] lg:text-[4.5rem]"
           >
-            Warm Filipino &amp; Bicolano Catering,{' '}
-            <span className="italic text-[#E8C784]">Styled for Meaningful Gatherings.</span>
+            <span className="sm:hidden">
+              Filipino &amp; Bicolano{' '}
+              <span className="italic text-[#E8C784]">Catering</span>
+            </span>
+            <span className="hidden sm:inline">
+              Warm Filipino &amp; Bicolano Catering,{' '}
+              <span className="italic text-[#E8C784]">Styled for Meaningful Gatherings.</span>
+            </span>
           </motion.h1>
 
           <motion.p
             initial={{ y: 20 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.7, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-xl text-base leading-relaxed text-cream/85 sm:text-lg"
+            className="hidden max-w-xl text-base leading-relaxed text-cream/85 sm:block sm:text-lg"
           >
             {site.description}
           </motion.p>
@@ -174,13 +180,13 @@ export default function HeroSection({
             initial={{ y: 18 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.65, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-wrap items-center gap-3.5 pt-1"
+            className="flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3.5"
           >
             <Button
               to="/contact"
               variant="primary"
-              size="lg"
-              className="group relative overflow-hidden shadow-editorial"
+              size="md"
+              className="group relative overflow-hidden shadow-editorial sm:px-7 sm:py-3.5"
             >
               <span className="relative z-10 inline-flex items-center gap-2">
                 Request a Quote
@@ -193,8 +199,8 @@ export default function HeroSection({
             <Button
               to="/menu"
               variant="outlineLight"
-              size="lg"
-              className="backdrop-blur-sm"
+              size="md"
+              className="backdrop-blur-sm sm:px-7 sm:py-3.5"
             >
               <UtensilsCrossed className="h-4 w-4 text-champagne" aria-hidden="true" />
               View Menu
@@ -275,8 +281,8 @@ export default function HeroSection({
         </div>
       </motion.div>
 
-      {/* Elegant Auto-Scrolling Occasions Strip & Scroll Cue */}
-      <div className="relative z-10 w-full pb-20 lg:pb-0">
+      {/* Elegant Auto-Scrolling Occasions Strip & Scroll Cue (Desktop / Tablet) */}
+      <div className="relative z-10 hidden w-full sm:block">
         <EventMarquee events={events} />
 
         <div className="editorial-container flex w-full items-center justify-between py-4 text-xs text-cream/75">

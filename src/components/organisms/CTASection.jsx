@@ -24,10 +24,10 @@ export default function CTASection({
   );
 
   return (
-    <section className="section-padding">
+    <section className="py-6 sm:section-padding">
       <div className="editorial-container">
         <AnimatedReveal>
-          <div className="relative overflow-hidden rounded-3xl bg-espresso px-6 py-12 text-cream shadow-editorial sm:px-12 sm:py-16 lg:px-16">
+          <div className="relative overflow-hidden rounded-3xl bg-espresso px-5 py-7 text-cream shadow-editorial sm:px-12 sm:py-16 lg:px-16">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-terracotta/25 blur-3xl"
@@ -37,21 +37,21 @@ export default function CTASection({
               className="pointer-events-none absolute -bottom-24 left-10 h-64 w-64 rounded-full bg-champagne/15 blur-3xl"
             />
 
-            <div className="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-              <div className="max-w-2xl space-y-4">
-                <span className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne">
+            <div className="relative z-10 flex flex-col items-start justify-between gap-5 sm:gap-8 lg:flex-row lg:items-center">
+              <div className="max-w-2xl space-y-2 sm:space-y-4">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-champagne sm:text-xs">
                   {eyebrow}
                 </span>
-                <h2 className="font-serif text-3xl font-medium leading-tight text-cream sm:text-4xl lg:text-5xl">
+                <h2 className="font-serif text-2xl font-medium leading-tight text-cream sm:text-4xl lg:text-5xl">
                   {title}
                 </h2>
-                <p className="text-base leading-relaxed text-cream/80">
+                <p className="hidden text-base leading-relaxed text-cream/80 sm:block">
                   {description || defaultDesc}
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-                <Button to={primaryTo} variant="light" size="lg">
+              <div className="flex w-full flex-wrap gap-2.5 sm:w-auto sm:flex-row sm:gap-3 lg:flex-col xl:flex-row">
+                <Button to={primaryTo} variant="light" size="md" className="flex-1 sm:flex-initial sm:px-7 sm:py-3.5">
                   {primaryLabel}
                 </Button>
                 {contact.messengerUrl ? (
@@ -59,17 +59,20 @@ export default function CTASection({
                     href={messengerInquiryHref}
                     external
                     variant="outlineLight"
-                    size="lg"
+                    size="md"
+                    className="flex-1 sm:flex-initial sm:px-7 sm:py-3.5"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    Message on Messenger
+                    <span className="sm:hidden">Messenger</span>
+                    <span className="hidden sm:inline">Message on Messenger</span>
                   </Button>
                 ) : null}
                 {firstPhone ? (
                   <Button
                     href={getTelHref(firstPhone.intl || firstPhone.number)}
                     variant="outlineLight"
-                    size="lg"
+                    size="md"
+                    className="hidden sm:inline-flex sm:px-7 sm:py-3.5"
                   >
                     <Phone className="h-4 w-4" aria-hidden="true" />
                     {formatPhone(firstPhone)}

@@ -1,6 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarCheck,
+  MessageCircle,
+  Package,
+  Sparkles,
+  UtensilsCrossed,
+} from 'lucide-react';
 import {
   eventTypes,
   faqs,
@@ -30,6 +37,12 @@ import CTASection from '../components/organisms/CTASection.jsx';
 export default function HomePage() {
   const featuredPackages = packages.slice(0, 3);
   const previewGallery = gallery.slice(0, 6);
+  const mobileQuickLinks = [
+    { label: 'Order Menu', to: '/menu', icon: UtensilsCrossed },
+    { label: 'Calendar', to: '/availability', icon: CalendarCheck },
+    { label: 'Packages', to: '/packages', icon: Package },
+    { label: 'Get Quote', to: '/contact', icon: MessageCircle },
+  ];
 
   return (
     <>
@@ -38,26 +51,73 @@ export default function HomePage() {
 
       <HeroSection />
 
-      {/* Event Types Strip */}
-      <section id="occasions" className="section-padding">
+      {/* Mobile App Quick Actions Strip */}
+      <section className="border-b border-sand bg-cream py-4 sm:hidden" aria-label="Quick app actions">
         <div className="editorial-container">
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <SectionHeading
-              eyebrow="Occasions We Serve"
-              title="Thoughtful spreads for every milestone"
-              description="From intimate christening lunches to grand weddings and town fiestas, our setups adapt gracefully to your venue and guest count."
-            />
-            <Button to="/events" variant="secondary" size="sm">
+          <div className="grid grid-cols-4 gap-2">
+            {mobileQuickLinks.map((action) => {
+              const IconComponent = action.icon;
+              return (
+                <Link
+                  key={action.to}
+                  to={action.to}
+                  className="flex flex-col items-center gap-1.5 rounded-2xl border border-sand bg-linen/70 px-1.5 py-2.5 text-center transition-colors active:scale-95 hover:border-terracotta"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-terracotta/12 text-terracotta">
+                    <IconComponent className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-[11px] font-semibold leading-tight text-espresso">
+                    {action.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Event Types Strip */}
+      <section id="occasions" className="py-6 sm:section-padding">
+        <div className="editorial-container">
+          <div className="flex items-end justify-between gap-4 sm:gap-6">
+            <div className="sm:hidden">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-terracotta">
+                Occasions
+              </span>
+              <h2 className="mt-0.5 font-serif text-2xl font-medium text-espresso">
+                Events We Cater
+              </h2>
+            </div>
+
+            <Link
+              to="/events"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-terracotta sm:hidden"
+            >
+              <span>See All</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+
+            <div className="hidden sm:block">
+              <SectionHeading
+                eyebrow="Occasions We Serve"
+                title="Thoughtful spreads for every milestone"
+                description="From intimate christening lunches to grand weddings and town fiestas, our setups adapt gracefully to your venue and guest count."
+              />
+            </div>
+
+            <Button to="/events" variant="secondary" size="sm" className="hidden sm:inline-flex">
               All Event Types
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
             {eventTypes.map((event, idx) => (
-              <AnimatedReveal key={event.slug} delay={idx * 0.05}>
-                <EventCard event={event} eager={idx < 3} />
-              </AnimatedReveal>
+              <div key={event.slug} className="w-[152px] shrink-0 snap-start sm:w-auto">
+                <AnimatedReveal delay={idx * 0.05}>
+                  <EventCard event={event} eager={idx < 3} compactMobile />
+                </AnimatedReveal>
+              </div>
             ))}
           </div>
         </div>
@@ -65,6 +125,34 @@ export default function HomePage() {
 
       {/* Signature Dishes Slider */}
       <DishesSlider />
+
+      {/* Mobile Compact Packages Banner */}
+      <section className="py-5 sm:hidden">
+        <div className="editorial-container">
+          <Link
+            to="/packages"
+            className="flex items-center justify-between gap-4 rounded-2xl border border-sand bg-espresso px-4 py-4 text-cream shadow-card active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-terracotta text-cream">
+                <Package className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne">
+                  Full Catering Setups
+                </p>
+                <p className="truncate font-serif text-lg font-medium text-cream">
+                  Browse Buffet Packages
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="h-4 w-4 shrink-0 text-champagne" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Desktop Editorial Sections (hidden on mobile app home for clean UX) */}
+      <div className="hidden sm:block">
 
       {/* Packages Preview */}
       <section className="section-padding">
@@ -75,6 +163,7 @@ export default function HomePage() {
               title="Tailored menus, transparent inclusions"
               description="Every celebration differs in guest count, dish choices, and venue setup. Explore our starting packages and request a personalized quote."
             />
+
             <Button to="/packages" variant="secondary" size="sm">
               View All Packages
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -83,7 +172,7 @@ export default function HomePage() {
 
           <div className="mt-10 grid gap-7 lg:grid-cols-3">
             {featuredPackages.map((pkg, idx) => (
-              <AnimatedReveal key={pkg.slug} delay={idx * 0.06}>
+              <AnimatedReveal key={pkg.slug} delay={idx * 0.06} className="h-full">
                 <PackageCard pkg={pkg} />
               </AnimatedReveal>
             ))}
@@ -244,8 +333,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </div>
 
-      <CTASection />
+      <div className="hidden sm:block">
+        <CTASection />
+      </div>
     </>
   );
 }

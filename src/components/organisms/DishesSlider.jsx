@@ -1,6 +1,8 @@
 import React, { useRef } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { menu } from '../../data/dummyData.js';
+import { formatPeso } from '../../utils/index.js';
 import Badge from '../atoms/Badge.jsx';
 import Button from '../atoms/Button.jsx';
 import Image from '../atoms/Image.jsx';
@@ -24,16 +26,35 @@ export default function DishesSlider({ categories = menu }) {
   };
 
   return (
-    <section className="section-padding bg-linen/70">
+    <section className="bg-linen/70 py-6 sm:section-padding">
       <div className="editorial-container">
-        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <SectionHeading
-            eyebrow="From Our Kitchen"
-            title="Signature Dishes &amp; Regional Favorites"
-            description="Cooked fresh in small batches—from crispy roasted belly and creamy Bicolano classics to coastal seafood and chilled Filipino desserts."
-          />
+        <div className="flex items-end justify-between gap-4 sm:flex-row sm:gap-6">
+          <div className="sm:hidden">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-terracotta">
+              From Our Kitchen
+            </span>
+            <h2 className="mt-0.5 font-serif text-2xl font-medium text-espresso">
+              Signature Dishes
+            </h2>
+          </div>
 
-          <div className="flex items-center gap-3">
+          <Link
+            to="/menu"
+            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-terracotta sm:hidden"
+          >
+            <span>See Menu</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+
+          <div className="hidden sm:block">
+            <SectionHeading
+              eyebrow="From Our Kitchen"
+              title="Signature Dishes &amp; Regional Favorites"
+              description="Cooked fresh in small batches—from crispy roasted belly and creamy Bicolano classics to coastal seafood and chilled Filipino desserts."
+            />
+          </div>
+
+          <div className="hidden items-center gap-3 sm:flex">
             <button
               type="button"
               onClick={() => scrollByCard(-1)}
@@ -55,35 +76,48 @@ export default function DishesSlider({ categories = menu }) {
 
         <div
           ref={scrollRef}
-          className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 mt-3.5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-10 sm:gap-6 sm:px-0 sm:pb-4"
         >
           {signatureDishes.map((dish) => (
-            <article
+            <Link
               key={dish.id}
-              className="w-[230px] shrink-0 snap-start overflow-hidden rounded-2xl border border-sand bg-cream shadow-card sm:w-[330px]"
+              to="/menu"
+              className="group w-[148px] shrink-0 snap-start overflow-hidden rounded-2xl border border-sand bg-cream shadow-card transition-transform active:scale-[0.98] sm:w-[330px]"
             >
-              <Image image={dish.image} aspectClass="aspect-[4/3]" />
-              <div className="space-y-2 p-4 sm:space-y-2.5 sm:p-5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge tone="neutral">{dish.categoryTitle}</Badge>
+              <Image
+                image={dish.image}
+                sizes="(max-width: 640px) 150px, 330px"
+                aspectClass="aspect-[4/3]"
+                imgClassName="transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="space-y-1 p-2.5 sm:space-y-2.5 sm:p-5">
+                <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
+                  <Badge tone="neutral" size="compact">
+                    {dish.categoryTitle}
+                  </Badge>
                   {dish.tags?.slice(0, 1).map((tag) => (
-                    <Badge key={tag} tone="terracotta" className="hidden sm:inline-flex">
+                    <Badge key={tag} tone="terracotta" size="compact">
                       {tag}
                     </Badge>
                   ))}
                 </div>
-                <h3 className="font-serif text-xl font-medium text-espresso sm:text-2xl">
+                <h3 className="line-clamp-1 font-serif text-[15px] font-medium leading-snug text-espresso sm:line-clamp-none sm:text-2xl">
                   {dish.name}
                 </h3>
+                {Number.isFinite(Number(dish.price)) && Number(dish.price) > 0 ? (
+                  <p className="text-xs font-semibold text-terracotta-dark sm:hidden">
+                    {formatPeso(dish.price)}
+                  </p>
+                ) : null}
                 <p className="hidden text-sm leading-relaxed text-mocha sm:block">
                   {dish.description}
                 </p>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
 
-        <div className="mt-8 flex justify-center sm:justify-start">
+        <div className="mt-8 hidden justify-start sm:flex">
           <Button to="/menu" variant="secondary">
             Explore Full Menu
           </Button>
