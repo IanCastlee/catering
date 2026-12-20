@@ -73,9 +73,9 @@ export default function HomePage() {
             </Button>
           </div>
 
-          <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden touch-pan-x px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:p-0 lg:grid-cols-3">
+          <div className="-mx-4 mt-4 flex gap-3 overflow-x-auto [overflow-y:clip] [touch-action:pan-x_pan-y] px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:p-0 lg:grid-cols-3">
             {eventTypes.map((event, idx) => (
-              <div key={event.slug} className="w-[152px] shrink-0 snap-start sm:w-auto">
+              <div key={event.slug} className="w-[152px] shrink-0 sm:w-auto">
                 <EventCard event={event} eager={idx < 3} compactMobile />
               </div>
             ))}

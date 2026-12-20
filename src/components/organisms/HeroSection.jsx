@@ -35,6 +35,7 @@ export default function HeroSection({
 }) {
   const sectionRef = useRef(null);
   const [slideIndex, setSlideIndex] = useState(0);
+  const [enableParallax, setEnableParallax] = useState(false);
 
   const featuredDish = menuList[1]?.items?.[0];
   const heroSlides = [
@@ -61,6 +62,15 @@ export default function HeroSection({
       : null,
   ].filter(Boolean);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setEnableParallax(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
@@ -86,7 +96,7 @@ export default function HeroSection({
     >
       {/* Parallax & Slow Ken Burns Background */}
       <motion.div
-        style={{ y: bgParallaxY }}
+        style={enableParallax ? { y: bgParallaxY } : undefined}
         className="pointer-events-none absolute inset-0 -top-10 -bottom-10"
       >
         <AnimatePresence initial={false} mode="sync">
@@ -128,7 +138,7 @@ export default function HeroSection({
 
       {/* Main Split Editorial Content */}
       <motion.div
-        style={{ y: contentParallaxY }}
+        style={enableParallax ? { y: contentParallaxY } : undefined}
         className="editorial-container relative z-10 my-auto grid items-center gap-6 py-5 sm:gap-10 sm:py-8 lg:grid-cols-12 lg:gap-12"
       >
         <div className="space-y-4 sm:space-y-6 lg:col-span-7">
